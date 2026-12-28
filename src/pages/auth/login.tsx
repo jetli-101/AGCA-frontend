@@ -148,3 +148,130 @@ export default function LoginPage() {
                     </div>
                 </div>
 
+                {/* Form container */}
+                <div className="flex flex-1 flex-col items-center justify-center px-6 sm:px-12 lg:px-16 py-8">
+                    <div className="w-full max-w-[400px]">
+                        {/* Header */}
+                        <div className="mb-8">
+                            <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 mb-2 tracking-tight">
+                                Welcome back
+                            </h1>
+                            <p className="text-[15px] text-gray-500">
+                                Sign in to your SmoothSurf AI workspace
+                            </p>
+                        </div>
+
+                        {/* Error Banner */}
+                        {errorMessage && (
+                            <div className="flex items-start gap-3 rounded-xl bg-red-50 border border-red-100 p-4 mb-6">
+                                <IconAlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-red-800 m-0">Authentication failed</p>
+                                    <p className="text-sm text-red-600 mt-0.5 m-0">{errorMessage}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setErrorMessage('')}
+                                    className="text-red-300 hover:text-red-500 bg-transparent border-none cursor-pointer p-0 shrink-0"
+                                >
+                                    <IconX size={18} />
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Form */}
+                        <form onSubmit={handleLogin} className="space-y-5">
+                            <TextInput
+                                label="Email Address"
+                                type="email"
+                                value={email}
+                                onChange={(e) => { setEmail(e.target.value); clearErr(); }}
+                                autoComplete="username"
+                                placeholder="name@smoothsurf.com"
+                                required
+                            />
+
+                            <div>
+                                <label className="block mb-1.5 text-sm font-medium text-gray-700">
+                                    Password
+                                </label>
+                                <div className="relative">
+                                    <TextInput
+                                        type={showPassword ? 'text' : 'password'}
+                                        value={password}
+                                        onChange={(e) => { setPassword(e.target.value); clearErr(); }}
+                                        placeholder="Enter your password"
+                                        autoComplete="current-password"
+                                        required
+                                        style={{ paddingRight: '44px' }}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-600 p-0 flex transition-colors"
+                                    >
+                                        {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="pt-1">
+                                <DefaultButton
+                                    type="submit"
+                                    variant="primary"
+                                    size="lg"
+                                    disabled={loading}
+                                    icon={loading ? <IconLoader2 size={18} className="animate-spin" /> : <IconLock size={18} />}
+                                    style={{ width: '100%', borderRadius: '10px', height: '46px' }}
+                                >
+                                    {loading ? 'Signing in...' : 'Sign In'}
+                                </DefaultButton>
+                            </div>
+                        </form>
+
+                        {/* Divider */}
+                        <div className="flex items-center gap-4 my-8">
+                            <div className="flex-1 h-px bg-gray-100" />
+                            <span className="text-xs text-gray-400 font-medium">PLATFORM</span>
+                            <div className="flex-1 h-px bg-gray-100" />
+                        </div>
+
+                        {/* Trust badges */}
+                        <div className="grid grid-cols-3 gap-3">
+                            {[
+                                { icon: IconShieldCheck, color: '#16a34a', label: 'Encrypted' },
+                                { icon: IconRobot, color: '#ea580c', label: '12 Agents' },
+                                { icon: IconWorld, color: '#2563eb', label: 'Global' },
+                            ].map((item) => (
+                                <div key={item.label} className="flex flex-col items-center gap-1.5 py-3 rounded-lg border border-gray-100 bg-gray-50/50">
+                                    <item.icon size={18} style={{ color: item.color }} />
+                                    <span className="text-[11px] font-medium text-gray-500">{item.label}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="text-center mt-8">
+                            <p className="text-[13px] text-gray-400 m-0">
+                                No account? Contact your <span className="text-orange-600 font-medium">system administrator</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Mobile footer */}
+                <div className="flex lg:hidden justify-center pb-6">
+                    <p className="text-[11px] text-gray-300 m-0">SmoothSurf AI v1.0 &middot; Enterprise Edition</p>
+                </div>
+            </div>
+
+            <style jsx>{`
+                @keyframes orbFloat {
+                    0%, 100% { transform: translate(0, 0) scale(1); }
+                    33% { transform: translate(30px, -40px) scale(1.05); }
+                    66% { transform: translate(-20px, 20px) scale(0.95); }
+                }
+            `}</style>
+        </div>
+    );
+}
