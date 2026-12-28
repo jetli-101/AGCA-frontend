@@ -203,3 +203,31 @@ export default function AICommandCentrePage() {
     );
 }
 
+function SummaryRow({ label, value }: { label: string; value: number }) {
+    return (
+        <div className="flex items-center justify-between py-1">
+            <span className="text-xs text-gray-500">{label}</span>
+            <span className="text-sm font-bold text-gray-800">{value}</span>
+        </div>
+    );
+}
+
+function FleetRow({ label, count, total, icon: Icon, color }: { label: string; count: number; total: number; icon: any; color: string }) {
+    return (
+        <div className="flex items-center gap-2 py-1">
+            <Icon size={14} className={color} />
+            <span className="flex-1 text-xs text-gray-600">{label}</span>
+            <span className="text-xs font-bold text-gray-700">{count}</span>
+        </div>
+    );
+}
+
+function StatCard({ label, value, icon: Icon, color = 'text-gray-400', alert }: { label: string; value: string | number; icon: any; color?: string; alert?: boolean }) {
+    return (
+        <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div className="mb-2"><Icon size={18} className={alert ? 'text-red-500' : color} /></div>
+            <p className={`text-xl font-bold ${alert ? 'text-red-600' : 'text-gray-900'}`}>{value}</p>
+            <p className="mt-0.5 text-xs text-gray-500">{label}</p>
+        </div>
+    );
+}
