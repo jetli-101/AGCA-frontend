@@ -160,3 +160,100 @@ export default function ProposalsPage() {
             if (!payload.estimated_value) delete payload.estimated_value;
             if (!payload.expires_at) delete payload.expires_at;
 
+            if (editMode && selectedProposal) {
+                await dispatch(updateProposal({ id: selectedProposal.id, data: payload })).unwrap();
+                toast.success('Proposal updated');
+            } else {
+                await dispatch(createProposal(payload)).unwrap();
+                toast.success('Proposal created');
+            }
+            setFormOpen(false);
+            resetForm();
+            dispatch(fetchProposals());
+            dispatch(fetchProposalStats());
+        } catch (err: any) {
+            const msg = typeof err === 'object' ? Object.values(err).flat().join(', ') : String(err);
+            toast.error(msg || 'Operation failed');
+        }
+        setSubmitting(false);
+    };
+
+    const handleDelete = async () => {
+        if (!selectedProposal) return;
+        try {
+            await dispatch(deleteProposal(selectedProposal.id)).unwrap();
+            toast.success('Proposal deleted');
+            dispatch(fetchProposalStats());
+        } catch { toast.error('Failed to delete'); }
+        setConfirmOpen(false);
+        setSelectedProposal(null);
+    };
+
+    const handleAction = async (action: string, p: Proposal) => {
+        try {
+            if (action === 'approve') await dispatch(approveProposal(p.id)).unwrap();
+            if (action === 'send') await dispatch(sendProposal(p.id)).unwrap();
+            if (action === 'accept') await dispatch(markProposalAccepted(p.id)).unwrap();
+            if (action === 'reject') await dispatch(markProposalRejected(p.id)).unwrap();
+            toast.success(`Proposal ${action}ed`);
+            dispatch(fetchProposalStats());
+        } catch { toast.error(`Failed to ${action} proposal`); }
+    };
+
+    const columns: Column[] = [
+        {
+            accessor: 'title', title: 'Proposal',
+            render: (row: Proposal) => (
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200">
+                        {row.generated_by_agent ? <IconRobot size={14} className="text-purple-400" /> : <IconFileDescription size={14} className="text-gray-400" />}
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-gray-800 line-clamp-1">{row.title}</p>
+                        <p className="text-xs text-gray-400">{row.company_name || '—'}</p>
+                    </div>
+                </div>
+            ),
+        },
+        {
+            accessor: 'proposal_type', title: 'Type',
+            render: (row: Proposal) => (
+                <span className="text-xs text-gray-600">{row.proposal_type.replace(/_/g, ' ')}</span>
+            ),
+        },
+        {
+            accessor: 'status', title: 'Status',
+            render: (row: Proposal) => (
+                <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[row.status] || 'text-gray-500'}`}>
+                    {row.status.replace(/_/g, ' ')}
+                </span>
+            ),
+        },
+        {
+            accessor: 'complexity', title: 'Complexity',
+            render: (row: Proposal) => (
+                <span className="text-xs font-semibold uppercase text-gray-600">{row.complexity}</span>
+            ),
+        },
+        {
+            accessor: 'estimated_value', title: 'Value',
+            render: (row: Proposal) => (
+                <span className="text-sm font-medium text-gray-700">
+                    {row.estimated_value ? formatCurrency(parseFloat(row.estimated_value)) : '—'}
+                </span>
+            ),
+        },
+        {
+            accessor: 'estimated_timeline', title: 'Timeline',
+            render: (row: Proposal) => (
+                <span className="text-xs text-gray-500">{row.estimated_timeline || '—'}</span>
+            ),
+        },
+        {
+            accessor: 'created_at', title: 'Created',
+            render: (row: Proposal) => (
+                <span className="text-xs text-gray-500">{new Date(row.created_at).toLocaleDateString()}</span>
+            ),
+        },
+    ];
+
