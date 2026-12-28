@@ -191,3 +191,135 @@ export default function DataGrid<T extends Record<string, any>>({
         return pages;
     };
 
+    return (
+        <div className="relative rounded-xl" style={{ backgroundColor: '#ffffff', border: '1px solid #e5e7eb' }}>
+            {loading && data.length > 0 && (
+                <div className="absolute inset-0 z-30 flex items-center justify-center rounded-xl bg-white/60">
+                    <IconLoader2 className="h-12 w-12 animate-spin text-orange-500" />
+                </div>
+            )}
+            {/* Toolbar */}
+            <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                <div className="flex items-center gap-3">
+                    {title && <h3 className="text-base font-semibold" style={{ color: '#1f2937' }}>{title}</h3>}
+                    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ backgroundColor: '#fff7ed', color: '#ea580c' }}>
+                        {sorted.length} records
+                    </span>
+                </div>
+                <div className="flex items-center gap-2">
+                    {searchable && (
+                        <div className="relative">
+                            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#9ca3af' }} />
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                                placeholder="Search..."
+                                className="rounded-lg border py-1.5 pl-9 pr-3 text-sm focus:outline-none"
+                                style={{ backgroundColor: '#ffffff', borderColor: '#d1d5db', color: '#1f2937', width: '200px' }}
+                                onFocus={(e) => { e.target.style.borderColor = '#ea580c'; e.target.style.boxShadow = '0 0 0 3px rgba(234,88,12,0.1)'; }}
+                                onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.boxShadow = 'none'; }}
+                            />
+                        </div>
+                    )}
+                    {printable && (
+                        <button onClick={handlePrint} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Print" style={{ color: '#6b7280' }}>
+                            <IconPrinter className="h-4 w-4" />
+                        </button>
+                    )}
+                    {exportable && (
+                        <>
+                            <button onClick={exportCSV} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Export CSV" style={{ color: '#6b7280' }}>
+                                <IconFileTypeCsv className="h-4 w-4" />
+                            </button>
+                            <button onClick={exportJSON} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Export JSON" style={{ color: '#6b7280' }}>
+                                <IconFileSpreadsheet className="h-4 w-4" />
+                            </button>
+                        </>
+                    )}
+                    {onRefresh && (
+                        <button onClick={onRefresh} className="rounded-lg p-2 transition-colors hover:bg-gray-50" title="Refresh" style={{ color: '#6b7280' }}>
+                            <IconRefresh className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="overflow-x-auto">
+                <table ref={tableRef} className="w-full text-sm" style={{ color: '#374151' }}>
+                    <thead>
+                        <tr style={{ backgroundColor: '#fafafa', borderBottom: '1px solid #e5e7eb' }}>
+                            {columns.map((col) => (
+                                <th
+                                    key={col.accessor}
+                                    className={`whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${col.sortable !== false && sortable ? 'cursor-pointer select-none' : ''} ${col.className || ''}`}
+                                    style={{ color: '#6b7280', width: col.width }}
+                                    onClick={() => col.sortable !== false && sortable && handleSort(col.accessor)}
+                                >
+                                    <span className="inline-flex items-center gap-1">
+                                        {col.title}
+                                        {col.sortable !== false && sortable && (
+                                            sortKey === col.accessor ? (
+                                                sortDir === 'asc' ? <IconChevronUp className="h-3 w-3" /> : <IconChevronDown className="h-3 w-3" />
+                                            ) : (
+                                                <IconSelector className="h-3 w-3" style={{ color: '#d1d5db' }} />
+                                            )
+                                        )}
+                                    </span>
+                                </th>
+                            ))}
+                            {actions && <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: '#6b7280', width: '60px' }}>Actions</th>}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {loading ? (
+                            <tr>
+                                <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center" style={{ color: '#9ca3af' }}>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-t-transparent" style={{ borderColor: '#ea580c', borderTopColor: 'transparent' }} />
+                                        Loading...
+                                    </div>
+                                </td>
+                            </tr>
+                        ) : paged.length === 0 ? (
+                            <tr>
+                                <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center" style={{ color: '#9ca3af' }}>
+                                    {emptyMessage}
+                                </td>
+                            </tr>
+                        ) : (
+                            paged.map((row, idx) => (
+                                <tr
+                                    key={getNestedValue(row, idAccessor) ?? idx}
+                                    className="cursor-pointer transition-colors"
+                                    style={{ borderBottom: '1px solid #f3f4f6' }}
+                                    onClick={() => onRowClick?.(row)}
+                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#fafafa'; }}
+                                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ''; }}
+                                >
+                                    {columns.map((col) => (
+                                        <td key={col.accessor} className={`whitespace-nowrap px-4 py-3 ${col.className || ''}`}>
+                                            {col.render ? col.render(row, (currentPage - 1) * rowsPerPage + idx) : getNestedValue(row, col.accessor)}
+                                        </td>
+                                    ))}
+                                    {actions && (
+                                        <td className="px-4 py-3 text-right">
+                                            <div className="inline-block">
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); openActionMenu(String(getNestedValue(row, idAccessor) ?? idx), e.currentTarget); }}
+                                                    className="rounded-lg p-1 transition-colors hover:bg-gray-100"
+                                                    style={{ color: '#6b7280' }}
+                                                >
+                                                    <IconDotsVertical className="h-4 w-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    )}
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
