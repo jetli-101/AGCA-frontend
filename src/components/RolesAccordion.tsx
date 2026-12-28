@@ -231,3 +231,65 @@ function AccordionItem({
     );
 }
 
+export function RolesAccordion({
+    items, roleId, isViewOnly = false, className = '',
+}: {
+    items: AccordionItemData[];
+    roleId: string;
+    isViewOnly?: boolean;
+    className?: string;
+}) {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredItems = useMemo(() => {
+        if (!searchQuery) return items;
+        const q = searchQuery.toLowerCase();
+        const filter = (list: AccordionItemData[]): AccordionItemData[] =>
+            list.filter((item) =>
+                item.name.toLowerCase().includes(q) ||
+                (item.children ? filter(item.children).length > 0 : false)
+            );
+        return filter(items);
+    }, [items, searchQuery]);
+
+    return (
+        <div className={`rounded-md border border-gray-200 bg-white ${className}`}>
+            <div className="sticky top-0 z-10 border-b border-gray-200 bg-white p-4">
+                <div className="relative">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                        <IconSearch className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <input
+                        type="text"
+                        placeholder="Search modules..."
+                        className="block w-full rounded-md border border-gray-300 bg-white py-2 pl-10 pr-3 text-sm placeholder-gray-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </div>
+
+            <div className="sticky top-16 z-10 grid grid-cols-12 border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <div className="col-span-5 px-4 py-3">Module</div>
+                <div className="col-span-2 px-4 py-3 text-center">Access</div>
+                <div className="col-span-5 px-4 py-3">Scope</div>
+            </div>
+
+            <div className="max-h-[calc(100vh-280px)] divide-y divide-gray-200 overflow-y-auto">
+                {filteredItems.length > 0 ? (
+                    filteredItems.map((item) => (
+                        <AccordionItem
+                            key={item.id}
+                            item={item}
+                            roleId={roleId}
+                            searchQuery={searchQuery}
+                            forceOpen={!!searchQuery && item.name.toLowerCase().includes(searchQuery.toLowerCase())}
+                            isViewOnly={isViewOnly}
+                        />
+                    ))
+                ) : (
+                    <div className="p-6 text-center text-sm text-gray-500">No modules found</div>
+                )}
+            </div>
+        </div>
+    );
+}
