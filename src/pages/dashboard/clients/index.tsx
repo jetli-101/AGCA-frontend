@@ -178,3 +178,107 @@ export default function ClientsPage() {
         setSubmitting(false);
     };
 
+    const handleDelete = async () => {
+        if (!selectedClient) return;
+        try {
+            await dispatch(deleteClient(selectedClient.id)).unwrap();
+            toast.success('Client deleted');
+            dispatch(fetchClientStats());
+        } catch {
+            toast.error('Failed to delete client');
+        }
+        setConfirmOpen(false);
+        setSelectedClient(null);
+    };
+
+    const formatCurrency = (value: number) => {
+        if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
+        if (value >= 1000) return `$${(value / 1000).toFixed(0)}K`;
+        return `$${value}`;
+    };
+
+    const healthColor = (score: number) => {
+        if (score >= 80) return 'text-green-600';
+        if (score >= 50) return 'text-yellow-600';
+        return 'text-red-600';
+    };
+
+    const healthBarColor = (score: number) => {
+        if (score >= 80) return '#16a34a';
+        if (score >= 50) return '#f59e0b';
+        return '#ef4444';
+    };
+
+    const columns: Column[] = [
+        {
+            accessor: 'company_name', title: 'Company',
+            render: (row: Client) => (
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200">
+                        <IconBuilding size={14} className="text-gray-400" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-gray-800">{row.company_name}</p>
+                        <p className="text-xs text-gray-400">{row.primary_contact_email}</p>
+                    </div>
+                </div>
+            ),
+        },
+        {
+            accessor: 'status', title: 'Status',
+            render: (row: Client) => (
+                <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[row.status] || 'text-gray-500'}`}>
+                    {row.status.replace(/_/g, ' ')}
+                </span>
+            ),
+        },
+        {
+            accessor: 'tier', title: 'Tier',
+            render: (row: Client) => (
+                <span className="text-xs font-semibold uppercase text-gray-600">{row.tier}</span>
+            ),
+        },
+        {
+            accessor: 'contract_value', title: 'Contract Value',
+            render: (row: Client) => (
+                <span className="text-sm font-medium text-gray-700">
+                    {formatCurrency(parseFloat(row.contract_value || '0'))}
+                </span>
+            ),
+        },
+        {
+            accessor: 'health_score', title: 'Health',
+            render: (row: Client) => (
+                <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-12 overflow-hidden rounded-full bg-gray-100">
+                        <div
+                            className="h-full rounded-full transition-all"
+                            style={{ width: `${Math.min(row.health_score, 100)}%`, backgroundColor: healthBarColor(row.health_score) }}
+                        />
+                    </div>
+                    <span className={`text-sm font-medium ${healthColor(row.health_score)}`}>{row.health_score}</span>
+                </div>
+            ),
+        },
+        {
+            accessor: 'primary_contact_name', title: 'Contact',
+            render: (row: Client) => (
+                <span className="text-sm text-gray-600">{row.primary_contact_name || '—'}</span>
+            ),
+        },
+        {
+            accessor: 'account_manager_name', title: 'Account Manager',
+            render: (row: Client) => (
+                <span className="text-sm text-gray-600">{row.account_manager_name || '—'}</span>
+            ),
+        },
+        {
+            accessor: 'contract_end', title: 'Contract Ends',
+            render: (row: Client) => (
+                <span className="text-xs text-gray-500">
+                    {row.contract_end ? new Date(row.contract_end).toLocaleDateString() : '—'}
+                </span>
+            ),
+        },
+    ];
+
