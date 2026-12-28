@@ -310,3 +310,94 @@ export default function CompaniesPage() {
                     </div>
                     <TextAreaInput label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="About this company..." />
 
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton type="submit" variant="primary" disabled={submitting}>
+                            {submitting ? 'Saving...' : editMode ? 'Update Company' : 'Create Company'}
+                        </DefaultButton>
+                        <CancelButton onClick={() => { setFormOpen(false); resetForm(); }}>Cancel</CancelButton>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* View Modal */}
+            <Modal isOpen={viewOpen} onClose={() => { setViewOpen(false); setSelectedCompany(null); }} title="Company Details" maxWidth="44rem">
+                {viewData && (
+                    <div className="space-y-5">
+                        <div className="flex items-center gap-4">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-gray-200">
+                                <IconBuilding className="h-6 w-6 text-gray-400" />
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-bold text-gray-900">{viewData.name}</h2>
+                                <p className="text-sm text-gray-500">{viewData.industry} {viewData.size ? `· ${viewData.size} employees` : ''}</p>
+                            </div>
+                            <div className="ml-auto">
+                                <span className={`text-xs font-semibold uppercase ${viewData.is_client ? 'text-green-600' : 'text-blue-600'}`}>
+                                    {viewData.is_client ? 'Client' : 'Prospect'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                            <DetailField label="Website" value={viewData.website || '—'} icon={IconWorld} />
+                            <DetailField label="Email" value={viewData.email || '—'} icon={IconMail} />
+                            <DetailField label="Phone" value={viewData.phone || '—'} icon={IconPhone} />
+                            <DetailField label="Location" value={[viewData.city, viewData.state, viewData.country].filter(Boolean).join(', ') || '—'} icon={IconWorld} />
+                            <DetailField label="Revenue" value={formatCurrency(viewData.annual_revenue)} icon={IconCurrencyDollar} />
+                            <DetailField label="Founded" value={viewData.founded_year ? String(viewData.founded_year) : '—'} />
+                            <DetailField label="Leads" value={String(viewData.lead_count ?? 0)} icon={IconUsers} />
+                            <DetailField label="Pipeline Value" value={formatCurrency(viewData.total_value ?? 0)} icon={IconCurrencyDollar} />
+                        </div>
+
+                        {viewData.description && (
+                            <div>
+                                <p className="text-xs font-medium text-gray-400 mb-1">Description</p>
+                                <p className="text-sm text-gray-700">{viewData.description}</p>
+                            </div>
+                        )}
+
+                        {viewData.leads && viewData.leads.length > 0 && (
+                            <div>
+                                <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Contacts at this Company</p>
+                                <div className="divide-y divide-gray-100">
+                                    {viewData.leads.map((lead) => (
+                                        <div key={lead.id} className="flex items-center justify-between py-2.5">
+                                            <div>
+                                                <p className="text-sm font-medium text-gray-800">{lead.full_name}</p>
+                                                <p className="text-xs text-gray-400">{lead.job_title} · {lead.email}</p>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <span className={`text-[11px] font-semibold uppercase ${
+                                                    lead.status === 'converted' ? 'text-green-600' :
+                                                    lead.status === 'qualified' ? 'text-emerald-600' :
+                                                    lead.status === 'lost' ? 'text-red-600' : 'text-gray-500'
+                                                }`}>{lead.status}</span>
+                                                <span className="text-sm font-medium text-gray-600">{lead.score}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex gap-2 pt-3 border-t border-gray-100">
+                            <DefaultButton variant="primary" size="sm" onClick={() => { setViewOpen(false); openEdit(viewData); }}>Edit Company</DefaultButton>
+                            <DefaultButton variant="outline" size="sm" onClick={() => { setViewOpen(false); router.push(`/dashboard/leads?company=${viewData.name}`); }}>View Leads</DefaultButton>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Delete Confirm */}
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Company"
+                message={`Are you sure you want to delete ${selectedCompany?.name}? This will not delete the leads associated with it.`}
+                destructive
+            />
+        </div>
+    );
+}
+
