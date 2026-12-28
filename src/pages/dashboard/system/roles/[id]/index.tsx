@@ -23,3 +23,152 @@ import {
     IconArrowLeft, IconLoader2, IconPlus, IconTrash,
 } from '@tabler/icons-react';
 
+export default function RoleDetail() {
+    const router = useRouter();
+    const dispatch = useDispatch<AppDispatch>();
+    const { id } = router.query;
+
+    const { currentRole: role, roleAuthorizations, loading } = useSelector((state: RootState) => state.rbac);
+    const { users } = useSelector((state: RootState) => state.users);
+
+    const [activeTab, setActiveTab] = useState('details');
+    const [isReady, setIsReady] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [memberModalOpen, setMemberModalOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedMember, setSelectedMember] = useState<any>(null);
+    const [selectedUser, setSelectedUser] = useState<any>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const [editedRole, setEditedRole] = useState({
+        name: '',
+        description: '',
+        text_id: '',
+    });
+
+    useEffect(() => {
+        if (!id) return;
+        const load = async () => {
+            await dispatch(getRoleById(id as string));
+            await dispatch(getAllSystemAuthorizations(id as string));
+            await dispatch(fetchAllUsers());
+            setIsReady(true);
+        };
+        load();
+    }, [dispatch, id]);
+
+    useEffect(() => {
+        if (role) {
+            setEditedRole({
+                name: role.name || '',
+                description: role.description || '',
+                text_id: role.text_id || '',
+            });
+        }
+    }, [role]);
+
+    const tabs = [
+        { id: 'details', label: 'Details' },
+        { id: 'permissions', label: 'Permissions' },
+        { id: 'members', label: 'Members' },
+    ];
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        try {
+            await dispatch(updateRole({
+                id: id as string,
+                data: { name: editedRole.name, description: editedRole.description },
+            })).unwrap();
+            toast.success('Role updated');
+            dispatch(getRoleById(id as string));
+        } catch {
+            toast.error('Failed to save role');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setEditedRole((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const memberColumns: Column[] = [
+        {
+            accessor: 'first_name',
+            title: 'First Name',
+            render: (row) => <span className="font-medium text-gray-800">{row.first_name}</span>,
+        },
+        {
+            accessor: 'last_name',
+            title: 'Last Name',
+            render: (row) => <span className="font-medium text-gray-800">{row.last_name}</span>,
+        },
+        {
+            accessor: 'email',
+            title: 'Email',
+            render: (row) => <span className="text-blue-600">{row.email}</span>,
+        },
+    ];
+
+    const memberActions = (row: any) => (
+        <button
+            onClick={() => { setSelectedMember(row); setConfirmOpen(true); }}
+            className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+        >
+            <IconTrash size={16} /> Remove
+        </button>
+    );
+
+    const handleAddMember = async () => {
+        if (!selectedUser) {
+            toast.error('Please select a user');
+            return;
+        }
+        setIsSubmitting(true);
+        try {
+            await dispatch(addRoleMember({ roleId: id as string, userId: selectedUser.value })).unwrap();
+            toast.success('Member assigned');
+            setMemberModalOpen(false);
+            setSelectedUser(null);
+            dispatch(getRoleById(id as string));
+        } catch {
+            toast.error('Failed to add member');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleRemoveMember = async () => {
+        if (!selectedMember) return;
+        setIsSubmitting(true);
+        try {
+            await dispatch(removeRoleMember({ roleId: id as string, userId: selectedMember.id })).unwrap();
+            toast.success('Member removed');
+            dispatch(getRoleById(id as string));
+        } catch {
+            toast.error('Failed to remove member');
+        } finally {
+            setIsSubmitting(false);
+            setConfirmOpen(false);
+            setSelectedMember(null);
+        }
+    };
+
+    const userOptions = (Array.isArray(users) ? users : []).map((u: any) => ({
+        value: u.id,
+        label: `${u.first_name} ${u.last_name}`,
+    }));
+
+    if (!isReady || (loading && !role)) {
+        return (
+            <div className="flex h-[60vh] items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                    <IconLoader2 className="h-10 w-10 animate-spin text-orange-500" />
+                    <p className="text-sm text-gray-500">Loading role details...</p>
+                </div>
+            </div>
+        );
+    }
+
