@@ -113,3 +113,135 @@ function buildSections(modules: ApiModule[]): SidebarSection[] {
     return sections;
 }
 
+export default function Sidebar() {
+    const router = useRouter();
+    const dispatch = useDispatch<AppDispatch>();
+    const [currentMenu, setCurrentMenu] = useState('');
+    const [mounted, setMounted] = useState(false);
+    const [search, setSearch] = useState('');
+    const semidark = useSelector((state: RootState) => state.themeConfig.semidark);
+    const { sidebarCollapsed, toggleSidebar } = useSidebar();
+    const { authorizedModules, loading: modulesLoading } = useSelector((state: RootState) => state.rbac);
+    const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+
+    useEffect(() => { setMounted(true); }, []);
+
+    useEffect(() => {
+        if (isAuthenticated && authorizedModules.length === 0) {
+            dispatch(getUserAuthorizedModules());
+        }
+    }, [isAuthenticated, dispatch]);
+
+    const menuSections = useMemo(() => buildSections(authorizedModules as ApiModule[]), [authorizedModules]);
+
+    const toggleMenu = (value: string) => {
+        setCurrentMenu((old) => (old === value ? '' : value));
+    };
+
+    const isActive = (href: string) => router.pathname === href || router.pathname.startsWith(href + '/');
+
+    if (!mounted) {
+        return (
+            <div className={semidark ? 'dark' : ''}>
+                <nav
+                    className={`sidebar fixed bottom-0 top-0 z-50 h-full min-h-screen ${sidebarCollapsed ? 'w-[80px]' : 'w-[260px]'}`}
+                    style={{ backgroundColor: '#ffffff', boxShadow: '5px 0 25px 0 rgba(94,92,154,0.1)' }}
+                >
+                    <div className="h-full" style={{ backgroundColor: '#ffffff' }}></div>
+                </nav>
+            </div>
+        );
+    }
+
+    const filteredSections = search.trim()
+        ? menuSections
+              .map((section) => ({
+                  ...section,
+                  items: section.items.filter(
+                      (item) =>
+                          item.label.toLowerCase().includes(search.toLowerCase()) ||
+                          item.children?.some((c) => c.label.toLowerCase().includes(search.toLowerCase()))
+                  ),
+              }))
+              .filter((s) => s.items.length > 0)
+        : menuSections;
+
+    return (
+        <div className={semidark ? 'dark' : ''}>
+            <nav
+                className={`sidebar fixed bottom-0 top-0 z-50 h-full min-h-screen transition-all duration-300 ${
+                    sidebarCollapsed ? 'w-[80px]' : 'w-[260px]'
+                }`}
+                style={{ backgroundColor: '#ffffff', boxShadow: '5px 0 25px 0 rgba(94,92,154,0.1)' }}
+            >
+                <div className="flex h-full flex-col" style={{ backgroundColor: '#ffffff' }}>
+                    {/* Logo */}
+                    <div
+                        className="flex items-center justify-between px-4 py-4"
+                        style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e5e7eb' }}
+                    >
+                        <div className="flex min-w-0 flex-1 items-center">
+                            {!sidebarCollapsed ? (
+                                <Link href="/dashboard" className="group flex min-w-0 flex-1 items-center transition-all duration-300 hover:opacity-90">
+                                    <img
+                                        src="/assets/images/smoothsurf-logo.png"
+                                        alt="SmoothSurf Technologies"
+                                        style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
+                                    />
+                                </Link>
+                            ) : (
+                                <Link href="/dashboard" className="mx-auto flex items-center justify-center">
+                                    <img
+                                        src="/assets/images/smoothsurf-logo.png"
+                                        alt="SmoothSurf"
+                                        style={{ height: '32px', width: '32px', objectFit: 'contain' }}
+                                    />
+                                </Link>
+                            )}
+                        </div>
+
+                        <button
+                            type="button"
+                            className="hidden lg:flex"
+                            style={{
+                                height: '32px', width: '32px', alignItems: 'center', justifyContent: 'center',
+                                borderRadius: '8px', border: '1px solid transparent', transition: 'all 0.3s',
+                                backgroundColor: 'transparent', cursor: 'pointer',
+                            }}
+                            onClick={toggleSidebar}
+                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fff7ed'; e.currentTarget.style.borderColor = 'rgba(249,115,22,0.2)'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; }}
+                        >
+                            {sidebarCollapsed ? (
+                                <IconLayoutSidebarLeftExpand style={{ height: '16px', width: '16px', color: '#6b7280' }} />
+                            ) : (
+                                <IconLayoutSidebarLeftCollapse style={{ height: '16px', width: '16px', color: '#6b7280' }} />
+                            )}
+                        </button>
+                    </div>
+
+                    {/* Menu */}
+                    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: '#ffffff' }}>
+                        {PerfectScrollbar ? (
+                            <PerfectScrollbar className="relative h-full" style={{ backgroundColor: '#ffffff' }}>
+                                <ul className="relative mt-4 space-y-0.5 p-4 py-0 font-semibold">
+                                    {modulesLoading && authorizedModules.length === 0 ? (
+                                        <li className="px-4 py-8 text-center text-sm text-gray-400">Loading modules...</li>
+                                    ) : filteredSections.length === 0 && !modulesLoading ? (
+                                        <li className="px-4 py-8 text-center text-sm text-gray-400">No modules available</li>
+                                    ) : (
+                                        filteredSections.map((section) => (
+                                            <div key={section.header || 'top'}>
+                                                {section.header && !sidebarCollapsed && (
+                                                    <h2
+                                                        className="-mx-4 mb-1 flex items-center px-7 py-3 font-extrabold uppercase"
+                                                        style={{ backgroundColor: 'rgba(224,230,237,0.3)', fontSize: '0.75rem', letterSpacing: '0.05em', color: '#6b7280' }}
+                                                    >
+                                                        <span>{section.header}</span>
+                                                    </h2>
+                                                )}
+                                                {section.items.map((item) => {
+                                                    const Icon = item.icon;
+                                                    const hasChildren = !!item.children && item.children.length > 0;
+                                                    const isMenuActive = currentMenu === item.key;
+
