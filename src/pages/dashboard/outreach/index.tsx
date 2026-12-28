@@ -158,3 +158,90 @@ export default function OutreachPage() {
         </>
     );
 
+    const openEditCamp = (row: Campaign) => {
+        setSelectedCamp(row);
+        setForm({
+            name: row.name, description: row.description,
+            campaign_type: row.campaign_type, status: row.status,
+            template: row.template || '',
+        });
+        setEditCampOpen(true);
+    };
+
+    const handleCreateCamp = async () => {
+        try {
+            await dispatch(createCampaign(form)).unwrap();
+            toast.success('Campaign created');
+            setCreateCampOpen(false);
+            setForm({});
+            refreshAll();
+        } catch { toast.error('Failed to create campaign'); }
+    };
+
+    const handleUpdateCamp = async () => {
+        if (!selectedCamp) return;
+        try {
+            await dispatch(updateCampaign({ id: selectedCamp.id, data: form })).unwrap();
+            toast.success('Campaign updated');
+            setEditCampOpen(false);
+            refreshAll();
+        } catch { toast.error('Failed to update campaign'); }
+    };
+
+    const handleCreateMsg = async () => {
+        try {
+            await dispatch(createMessage(form)).unwrap();
+            toast.success('Message created');
+            setCreateMsgOpen(false);
+            setForm({});
+            refreshAll();
+        } catch { toast.error('Failed to create message'); }
+    };
+
+    const handleDelete = async () => {
+        if (!confirmTarget) return;
+        try {
+            if (confirmTarget.type === 'campaign') {
+                await dispatch(deleteCampaign(confirmTarget.item.id)).unwrap();
+                toast.success('Campaign deleted');
+            } else {
+                await dispatch(deleteMessage(confirmTarget.item.id)).unwrap();
+                toast.success('Message deleted');
+            }
+            setConfirmOpen(false);
+            refreshAll();
+        } catch { toast.error('Delete failed'); }
+    };
+
+    const CampaignForm = ({ onSubmit, submitLabel }: { onSubmit: () => void; submitLabel: string }) => (
+        <div className="space-y-4">
+            <TextInput label="Campaign Name" value={form.name || ''} onChange={(e: any) => setForm({ ...form, name: e.target.value })} required />
+            <TextAreaInput label="Description" value={form.description || ''} onChange={(e: any) => setForm({ ...form, description: e.target.value })} rows={2} />
+            <div className="grid grid-cols-2 gap-3">
+                <SelectInput
+                    label="Type"
+                    options={TYPE_OPTIONS}
+                    value={TYPE_OPTIONS.find((o) => o.value === form.campaign_type) || null}
+                    onChange={(val: any) => setForm({ ...form, campaign_type: val?.value || 'email' })}
+                />
+                <SelectInput
+                    label="Status"
+                    options={STATUS_OPTIONS}
+                    value={STATUS_OPTIONS.find((o) => o.value === form.status) || null}
+                    onChange={(val: any) => setForm({ ...form, status: val?.value || 'draft' })}
+                />
+            </div>
+            <SelectInput
+                label="Email Template"
+                options={templateOptions}
+                value={templateOptions.find((o) => o.value === form.template) || null}
+                onChange={(val: any) => setForm({ ...form, template: val?.value || '' })}
+                isClearable
+            />
+            <div className="flex gap-2 pt-2 border-t border-gray-100">
+                <DefaultButton variant="primary" onClick={onSubmit}>{submitLabel}</DefaultButton>
+                <CancelButton onClick={() => { setCreateCampOpen(false); setEditCampOpen(false); }}>Cancel</CancelButton>
+            </div>
+        </div>
+    );
+
