@@ -257,3 +257,175 @@ export default function ProposalsPage() {
         },
     ];
 
+    const actions = (row: Proposal) => (
+        <>
+            <button onClick={() => openView(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEye size={16} /> View
+            </button>
+            <button onClick={() => openEdit(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEdit size={16} /> Edit
+            </button>
+            {(row.status === 'draft' || row.status === 'pending_review') && (
+                <button onClick={() => handleAction('approve', row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-gray-50">
+                    <IconShieldCheck size={16} /> Approve
+                </button>
+            )}
+            {row.status === 'approved' && (
+                <button onClick={() => handleAction('send', row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-purple-600 hover:bg-gray-50">
+                    <IconSend size={16} /> Send
+                </button>
+            )}
+            {row.status === 'sent' && (
+                <>
+                    <button onClick={() => handleAction('accept', row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-gray-50">
+                        <IconCheck size={16} /> Mark Accepted
+                    </button>
+                    <button onClick={() => handleAction('reject', row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-orange-600 hover:bg-gray-50">
+                        <IconX size={16} /> Mark Rejected
+                    </button>
+                </>
+            )}
+            <button onClick={() => { setSelectedProposal(row); setConfirmOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-50">
+                <IconTrash size={16} /> Delete
+            </button>
+        </>
+    );
+
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">Proposals</h1>
+                    <p className="mt-1 text-sm text-gray-500">Create, review, and track business proposals.</p>
+                </div>
+                <div className="flex gap-2">
+                    <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                        New Proposal
+                    </DefaultButton>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Total Proposals" value={analytics.total} icon={IconFileDescription} color="text-blue-600" />
+                <StatCard label="Pending Review" value={analytics.pending} icon={IconClock} alert={analytics.pending > 0} color="text-yellow-600" />
+                <StatCard label="Sent" value={analytics.sent} icon={IconSend} color="text-purple-600" />
+                <StatCard label="Total Value" value={formatCurrency(analytics.totalValue)} icon={IconCurrencyDollar} color="text-green-600" />
+            </div>
+
+            <div className="flex items-center gap-2 mb-2">
+                <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                    New Proposal
+                </DefaultButton>
+            </div>
+
+            <DataGrid
+                columns={columns}
+                data={proposalList}
+                title="All Proposals"
+                loading={loading}
+                onRefresh={() => { dispatch(fetchProposals()); dispatch(fetchProposalStats()); }}
+                actions={actions}
+                idAccessor="id"
+            />
+
+            {/* Create/Edit Modal */}
+            <Modal isOpen={formOpen} onClose={() => { setFormOpen(false); resetForm(); }} title={editMode ? 'Edit Proposal' : 'New Proposal'} maxWidth="48rem">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <TextInput label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Proposal title" required />
+                    <div className="grid grid-cols-2 gap-4">
+                        <SelectInput label="Company" options={companyOptions} value={companyOptions.find((o: any) => o.value === form.company) || null} onChange={(opt: any) => setForm({ ...form, company: opt?.value || '' })} placeholder="Select company..." isClearable />
+                        <SelectInput label="Type" options={TYPE_OPTIONS} value={TYPE_OPTIONS.find((o) => o.value === form.proposal_type) || null} onChange={(opt: any) => setForm({ ...form, proposal_type: opt?.value || 'software_development' })} />
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                        <SelectInput label="Complexity" options={COMPLEXITY_OPTIONS} value={COMPLEXITY_OPTIONS.find((o) => o.value === form.complexity) || null} onChange={(opt: any) => setForm({ ...form, complexity: opt?.value || 'medium' })} />
+                        <TextInput label="Estimated Value" type="number" value={form.estimated_value} onChange={(e) => setForm({ ...form, estimated_value: e.target.value })} placeholder="0.00" />
+                        <TextInput label="Timeline" value={form.estimated_timeline} onChange={(e) => setForm({ ...form, estimated_timeline: e.target.value })} placeholder="e.g. 3-4 months" />
+                    </div>
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Proposal Content</p>
+                    <TextAreaInput label="Client Background" value={form.client_background} onChange={(e) => setForm({ ...form, client_background: e.target.value })} placeholder="Background about the client..." />
+                    <TextAreaInput label="Business Problem" value={form.business_problem} onChange={(e) => setForm({ ...form, business_problem: e.target.value })} placeholder="What problem are we solving?" />
+                    <TextAreaInput label="Proposed Solution" value={form.proposed_solution} onChange={(e) => setForm({ ...form, proposed_solution: e.target.value })} placeholder="Our proposed solution..." />
+                    <TextAreaInput label="Recommended Technology" value={form.recommended_technology} onChange={(e) => setForm({ ...form, recommended_technology: e.target.value })} placeholder="Tech stack recommendation..." />
+                    <TextAreaInput label="Key Features" value={form.key_features} onChange={(e) => setForm({ ...form, key_features: e.target.value })} placeholder="Main features to build..." />
+                    <TextAreaInput label="Business Benefits" value={form.business_benefits} onChange={(e) => setForm({ ...form, business_benefits: e.target.value })} placeholder="Expected business impact..." />
+                    <TextAreaInput label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Additional notes..." />
+
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton variant="primary" type="submit" disabled={submitting}>
+                            {submitting ? 'Saving...' : editMode ? 'Update Proposal' : 'Create Proposal'}
+                        </DefaultButton>
+                        <CancelButton onClick={() => { setFormOpen(false); resetForm(); }}>Cancel</CancelButton>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* View Modal */}
+            <Modal isOpen={viewOpen} onClose={() => setViewOpen(false)} title="Proposal Details" maxWidth="48rem">
+                {(proposal || selectedProposal) && (() => {
+                    const p = proposal || selectedProposal!;
+                    return (
+                        <div className="space-y-5">
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-200">
+                                    {p.generated_by_agent ? <IconRobot size={24} className="text-purple-400" /> : <IconFileDescription size={24} className="text-gray-400" />}
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-gray-900">{p.title}</h3>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[p.status]}`}>{p.status.replace(/_/g, ' ')}</span>
+                                        <span className="text-gray-300">|</span>
+                                        <span className="text-xs text-gray-500">{p.proposal_type.replace(/_/g, ' ')}</span>
+                                        {p.generated_by_agent && (
+                                            <>
+                                                <span className="text-gray-300">|</span>
+                                                <span className="text-xs text-purple-500">AI Generated</span>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <DetailField label="Company" value={p.company_name || '—'} />
+                                <DetailField label="Complexity" value={p.complexity} />
+                                <DetailField label="Estimated Value" value={p.estimated_value ? `${p.currency} ${formatCurrency(parseFloat(p.estimated_value))}` : '—'} />
+                                <DetailField label="Timeline" value={p.estimated_timeline || '—'} />
+                            </div>
+
+                            {p.client_background && <Section title="Client Background" content={p.client_background} />}
+                            {p.business_problem && <Section title="Business Problem" content={p.business_problem} />}
+                            {p.proposed_solution && <Section title="Proposed Solution" content={p.proposed_solution} />}
+                            {p.recommended_technology && <Section title="Recommended Technology" content={p.recommended_technology} />}
+                            {p.key_features && <Section title="Key Features" content={p.key_features} />}
+                            {p.business_benefits && <Section title="Business Benefits" content={p.business_benefits} />}
+                            {p.notes && <Section title="Notes" content={p.notes} />}
+
+                            <div className="flex gap-2 pt-3 border-t border-gray-100">
+                                <DefaultButton variant="primary" size="sm" onClick={() => { setViewOpen(false); openEdit(p); }}>Edit</DefaultButton>
+                                {(p.status === 'draft' || p.status === 'pending_review') && (
+                                    <DefaultButton variant="outline" size="sm" onClick={() => { handleAction('approve', p); setViewOpen(false); }}>Approve</DefaultButton>
+                                )}
+                                {p.status === 'approved' && (
+                                    <DefaultButton variant="outline" size="sm" onClick={() => { handleAction('send', p); setViewOpen(false); }}>Send</DefaultButton>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })()}
+            </Modal>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Proposal"
+                message={`Are you sure you want to delete "${selectedProposal?.title}"?`}
+                destructive
+            />
+        </div>
+    );
+}
+
