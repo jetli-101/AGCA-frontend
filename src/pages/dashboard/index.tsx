@@ -178,3 +178,153 @@ export default function Dashboard() {
                 </div>
             </div>
 
+            {/* Bottom Row: Discovery + Top Markets */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[2fr_1fr]">
+                {/* Discovery & Intelligence */}
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-4 flex items-center justify-between">
+                        <div>
+                            <h2 className="text-sm font-semibold text-gray-900">Discovery & Intelligence</h2>
+                            <p className="text-xs text-gray-400">Businesses discovered by AI agents</p>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                        <MiniStat label="Discovered" value={discoveryStats?.total ?? 0} icon={IconSearch} color="text-blue-600" />
+                        <MiniStat label="Qualified" value={discoveryStats?.qualified ?? 0} icon={IconTarget} color="text-green-600" />
+                        <MiniStat label="Buying Signals" value={discoveryStats?.total_signals ?? 0} icon={IconBolt} color="text-orange-600" />
+                        <MiniStat label="High Confidence" value={discoveryStats?.high_confidence_signals ?? 0} icon={IconStarFilled} color="text-purple-600" />
+                    </div>
+                    {(discoveryStats?.by_industry || []).length > 0 && (
+                        <div className="mt-4 border-t border-gray-50 pt-4">
+                            <h3 className="mb-2 text-xs font-semibold uppercase text-gray-400">Top Industries</h3>
+                            <div className="space-y-2">
+                                {(discoveryStats?.by_industry || []).slice(0, 5).map((ind) => {
+                                    const maxC = Math.max(...(discoveryStats?.by_industry || []).map((i) => i.count), 1);
+                                    return (
+                                        <div key={ind.industry} className="flex items-center gap-3">
+                                            <span className="w-28 truncate text-xs text-gray-600">{ind.industry}</span>
+                                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+                                                <div className="h-full rounded-full bg-orange-400" style={{ width: `${Math.round((ind.count / maxC) * 100)}%` }} />
+                                            </div>
+                                            <span className="text-xs font-bold text-gray-700">{ind.count}</span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Top Markets */}
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-4">
+                        <h2 className="text-sm font-semibold text-gray-900">Top Markets</h2>
+                        <p className="text-xs text-gray-400">Leads by country</p>
+                    </div>
+                    <div className="space-y-3">
+                        {topCountries.length > 0 ? topCountries.map((c) => {
+                            const maxC = Math.max(...topCountries.map((x) => x.count), 1);
+                            return (
+                                <div key={c.country}>
+                                    <div className="mb-1 flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <IconMapPin size={12} className="text-gray-400" />
+                                            <span className="text-xs font-medium text-gray-700">{c.country}</span>
+                                        </div>
+                                        <span className="text-xs font-bold text-gray-900">{c.count}</span>
+                                    </div>
+                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                                        <div className="h-full rounded-full bg-gradient-to-r from-orange-300 to-orange-600" style={{ width: `${Math.round((c.count / maxC) * 100)}%` }} />
+                                    </div>
+                                </div>
+                            );
+                        }) : (
+                            <p className="py-4 text-center text-xs text-gray-400">No lead data yet — agents are working on it</p>
+                        )}
+                    </div>
+
+                    {/* Quick Stats */}
+                    <div className="mt-5 border-t border-gray-50 pt-4">
+                        <h3 className="mb-3 text-xs font-semibold uppercase text-gray-400">System Overview</h3>
+                        <div className="space-y-2">
+                            <QuickRow label="Avg Lead Score" value={`${leadStats?.avg_score?.toFixed(0) ?? 0}`} />
+                            <QuickRow label="Unassigned Leads" value={`${leadStats?.unassigned ?? 0}`} />
+                            <QuickRow label="Overdue Follow-ups" value={`${leadStats?.overdue_follow_ups ?? 0}`} />
+                            <QuickRow label="Deal Win Rate" value={`${dealStats?.win_rate ?? 0}%`} />
+                            <QuickRow label="Deals Won" value={`${dealStats?.won ?? 0}`} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Industry Breakdown + Agent Performance */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                {/* Industry Breakdown */}
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-4">
+                        <h2 className="text-sm font-semibold text-gray-900">Industry Breakdown</h2>
+                        <p className="text-xs text-gray-400">Lead distribution by sector</p>
+                    </div>
+                    {topIndustries.length > 0 ? (
+                        <table className="w-full">
+                            <thead>
+                                <tr className="border-b border-gray-100">
+                                    <th className="pb-2 text-left text-[11px] font-semibold uppercase text-gray-400">Industry</th>
+                                    <th className="pb-2 text-right text-[11px] font-semibold uppercase text-gray-400">Leads</th>
+                                    <th className="pb-2 text-right text-[11px] font-semibold uppercase text-gray-400">Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {topIndustries.map((ind) => {
+                                    const pct = leadStats?.total ? Math.round((ind.count / leadStats.total) * 100) : 0;
+                                    return (
+                                        <tr key={ind.industry} className="border-b border-gray-50">
+                                            <td className="py-2.5 text-sm font-medium text-gray-700">{ind.industry || 'Other'}</td>
+                                            <td className="py-2.5 text-right text-sm font-bold text-gray-900">{ind.count}</td>
+                                            <td className="py-2.5">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <div className="h-1 w-16 overflow-hidden rounded-full bg-gray-100">
+                                                        <div className="h-full rounded-full bg-orange-400" style={{ width: `${pct}%` }} />
+                                                    </div>
+                                                    <span className="text-[11px] text-gray-400">{pct}%</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    ) : (
+                        <p className="py-6 text-center text-sm text-gray-400">No industry data yet</p>
+                    )}
+                </div>
+
+                {/* Agent Task Performance */}
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-4">
+                        <h2 className="text-sm font-semibold text-gray-900">Task Performance</h2>
+                        <p className="text-xs text-gray-400">AI agent execution metrics</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <MiniStat label="Total Tasks" value={agentStats?.total_tasks ?? 0} icon={IconActivity} color="text-blue-600" />
+                        <MiniStat label="Completed" value={agentStats?.completed_tasks ?? 0} icon={IconTarget} color="text-green-600" />
+                        <MiniStat label="Failed" value={agentStats?.failed_tasks ?? 0} icon={IconFlame} color="text-red-500" />
+                        <MiniStat label="Success Rate" value={`${agentStats?.overall_success_rate ?? 0}%`} icon={IconTrendingUp} color="text-orange-600" />
+                    </div>
+                    <div className="mt-4 border-t border-gray-50 pt-4">
+                        <h3 className="mb-2 text-xs font-semibold uppercase text-gray-400">Agent Types</h3>
+                        <div className="space-y-2">
+                            {(agentStats?.by_type || []).slice(0, 5).map((t: any) => (
+                                <div key={t.type} className="flex items-center justify-between py-1">
+                                    <span className="text-xs text-gray-600">{t.type}</span>
+                                    <span className="text-xs font-bold text-gray-700">{t.count}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
