@@ -212,3 +212,131 @@ export default function LeadsPage() {
         }
     };
 
+    const handleMarkLost = async () => {
+        if (!selectedLead) return;
+        try {
+            await dispatch(markLeadLost({ id: selectedLead.id, reason: lostReason })).unwrap();
+            toast.success('Lead marked as lost');
+            dispatch(fetchLeads());
+            dispatch(fetchLeadStats());
+        } catch {
+            toast.error('Failed to mark lead as lost');
+        }
+        setLostOpen(false);
+        setLostReason('');
+        setSelectedLead(null);
+    };
+
+    const formatCurrency = (value: number) => {
+        if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
+        if (value >= 1000) return `$${(value / 1000).toFixed(0)}K`;
+        return `$${value}`;
+    };
+
+    const columns: Column[] = [
+        {
+            accessor: 'full_name', title: 'Lead',
+            render: (row: Lead) => (
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200">
+                        <span className="text-xs font-semibold text-gray-500">
+                            {row.first_name?.[0]}{row.last_name?.[0]}
+                        </span>
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-gray-800">{row.full_name}</p>
+                        <p className="text-xs text-gray-400">{row.email}</p>
+                    </div>
+                </div>
+            ),
+        },
+        {
+            accessor: 'company_name', title: 'Company',
+            render: (row: Lead) => (
+                <div>
+                    <p className="text-sm font-medium text-gray-700">{row.company_name || '—'}</p>
+                    <p className="text-xs text-gray-400">{row.job_title}</p>
+                </div>
+            ),
+        },
+        {
+            accessor: 'status', title: 'Status',
+            render: (row: Lead) => (
+                <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[row.status] || 'text-gray-500'}`}>
+                    {row.status.replace(/_/g, ' ')}
+                </span>
+            ),
+        },
+        {
+            accessor: 'priority', title: 'Priority',
+            render: (row: Lead) => (
+                <span className={`text-xs font-semibold uppercase ${PRIORITY_COLORS[row.priority] || 'text-gray-500'}`}>
+                    {row.priority}
+                </span>
+            ),
+        },
+        {
+            accessor: 'score', title: 'Score',
+            render: (row: Lead) => (
+                <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-12 overflow-hidden rounded-full bg-gray-100">
+                        <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                                width: `${Math.min(row.score, 100)}%`,
+                                backgroundColor: row.score >= 80 ? '#16a34a' : row.score >= 50 ? '#f59e0b' : '#6b7280',
+                            }}
+                        />
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">{row.score}</span>
+                </div>
+            ),
+        },
+        {
+            accessor: 'source_name', title: 'Source',
+            render: (row: Lead) => <span className="text-sm text-gray-600">{row.source_name || '—'}</span>,
+        },
+        {
+            accessor: 'estimated_value', title: 'Value',
+            render: (row: Lead) => (
+                <span className="text-sm font-medium text-gray-700">{formatCurrency(row.estimated_value)}</span>
+            ),
+        },
+        {
+            accessor: 'country', title: 'Location',
+            render: (row: Lead) => (
+                <span className="text-xs text-gray-500">
+                    {[row.city, row.country].filter(Boolean).join(', ') || '—'}
+                </span>
+            ),
+        },
+    ];
+
+    const actions = (row: Lead) => (
+        <>
+            <button onClick={() => openView(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEye size={16} /> View
+            </button>
+            <button onClick={() => openEdit(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEdit size={16} /> Edit
+            </button>
+            {row.status !== 'converted' && row.status !== 'lost' && (
+                <button onClick={() => handleConvert(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-gray-50">
+                    <IconCheck size={16} /> Convert
+                </button>
+            )}
+            {row.status !== 'lost' && row.status !== 'converted' && (
+                <button onClick={() => { setSelectedLead(row); setLostOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-gray-50">
+                    <IconX size={16} /> Mark Lost
+                </button>
+            )}
+            <button onClick={() => { setSelectedLead(row); setConfirmOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-50">
+                <IconTrash size={16} /> Delete
+            </button>
+        </>
+    );
+
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+
