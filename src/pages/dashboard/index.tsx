@@ -328,3 +328,39 @@ export default function Dashboard() {
     );
 }
 
+function StatCard({ title, value, change, trend, icon: Icon, iconColor }: {
+    title: string; value: string | number; change: string; trend: string; icon: any; iconColor: string;
+}) {
+    return (
+        <div className="cursor-pointer rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div className="mb-3 flex items-center justify-between">
+                <Icon size={22} className={iconColor} />
+                <div className={`flex items-center gap-1 text-xs font-semibold ${trend === 'up' ? 'text-green-600' : 'text-red-500'}`}>
+                    {trend === 'up' ? <IconArrowUpRight size={14} /> : <IconArrowDownRight size={14} />}
+                    {change}
+                </div>
+            </div>
+            <p className="text-2xl font-bold text-gray-900">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+            <p className="mt-0.5 text-sm text-gray-500">{title}</p>
+        </div>
+    );
+}
+
+function MiniStat({ label, value, icon: Icon, color }: { label: string; value: string | number; icon: any; color: string }) {
+    return (
+        <div className="rounded-lg border border-gray-50 p-3">
+            <Icon size={16} className={color} />
+            <p className="mt-1.5 text-lg font-bold text-gray-900">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+            <p className="text-[11px] text-gray-400">{label}</p>
+        </div>
+    );
+}
+
+function QuickRow({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="flex items-center justify-between py-0.5">
+            <span className="text-xs text-gray-500">{label}</span>
+            <span className="text-xs font-bold text-gray-700">{value}</span>
+        </div>
+    );
+}
