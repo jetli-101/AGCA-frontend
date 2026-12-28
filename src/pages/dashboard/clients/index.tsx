@@ -74,3 +74,107 @@ const emptyForm = {
     notes: '',
 };
 
+export default function ClientsPage() {
+    const dispatch = useDispatch<AppDispatch>();
+    const { clients, stats, loading } = useSelector((state: RootState) => state.clients);
+    const { companies } = useSelector((state: RootState) => state.companies);
+    const { users } = useSelector((state: RootState) => state.users);
+
+    const [formOpen, setFormOpen] = useState(false);
+    const [viewOpen, setViewOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [editMode, setEditMode] = useState(false);
+    const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+    const [form, setForm] = useState(emptyForm);
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        dispatch(fetchClients());
+        dispatch(fetchClientStats());
+        dispatch(fetchCompanies());
+        dispatch(fetchAllUsers());
+    }, [dispatch]);
+
+    const clientList = useMemo(() => (Array.isArray(clients) ? clients : []), [clients]);
+
+    const companyOptions = useMemo(() =>
+        (Array.isArray(companies) ? companies : []).map((c: any) => ({ value: c.id, label: c.name })),
+    [companies]);
+
+    const userOptions = useMemo(() =>
+        (Array.isArray(users) ? users : []).map((u: any) => ({ value: u.id, label: u.full_name || u.email })),
+    [users]);
+
+    const analytics = useMemo(() => ({
+        total: stats?.total ?? clientList.length,
+        active: stats?.active ?? 0,
+        onboarding: stats?.onboarding ?? 0,
+        atRisk: stats?.at_risk ?? 0,
+        churned: stats?.churned ?? 0,
+        totalContract: stats?.total_contract_value ?? 0,
+        avgHealth: stats?.avg_health_score ?? 0,
+        expiring: stats?.expiring_soon ?? 0,
+    }), [stats, clientList]);
+
+    const resetForm = () => setForm(emptyForm);
+
+    const openCreate = () => {
+        resetForm();
+        setEditMode(false);
+        setFormOpen(true);
+    };
+
+    const openEdit = (client: Client) => {
+        setForm({
+            company: client.company,
+            status: client.status,
+            tier: client.tier,
+            contract_value: client.contract_value || '',
+            currency: client.currency || 'USD',
+            contract_start: client.contract_start || '',
+            contract_end: client.contract_end || '',
+            billing_cycle: client.billing_cycle || 'monthly',
+            primary_contact_name: client.primary_contact_name || '',
+            primary_contact_email: client.primary_contact_email || '',
+            primary_contact_phone: client.primary_contact_phone || '',
+            health_score: client.health_score ?? 80,
+            account_manager: client.account_manager || '',
+            notes: client.notes || '',
+        });
+        setSelectedClient(client);
+        setEditMode(true);
+        setFormOpen(true);
+    };
+
+    const openView = (client: Client) => {
+        setSelectedClient(client);
+        setViewOpen(true);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSubmitting(true);
+        try {
+            const payload: any = { ...form };
+            if (!payload.account_manager) delete payload.account_manager;
+            if (!payload.contract_start) delete payload.contract_start;
+            if (!payload.contract_end) delete payload.contract_end;
+
+            if (editMode && selectedClient) {
+                await dispatch(updateClient({ id: selectedClient.id, data: payload })).unwrap();
+                toast.success('Client updated successfully');
+            } else {
+                await dispatch(createClient(payload)).unwrap();
+                toast.success('Client created successfully');
+            }
+            setFormOpen(false);
+            resetForm();
+            dispatch(fetchClients());
+            dispatch(fetchClientStats());
+        } catch (err: any) {
+            const msg = typeof err === 'object' ? Object.values(err).flat().join(', ') : String(err);
+            toast.error(msg || 'Operation failed');
+        }
+        setSubmitting(false);
+    };
+
