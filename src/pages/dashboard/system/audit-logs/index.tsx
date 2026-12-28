@@ -284,3 +284,92 @@ export default function AuditLogsPage() {
                         )}
                     </div>
 
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        {/* Actions Breakdown */}
+                        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                            <h3 className="mb-1 text-sm font-semibold text-gray-800">Actions Breakdown</h3>
+                            <p className="mb-4 text-xs text-gray-400">{stats?.by_action?.length ?? 0} action types recorded</p>
+                            {stats?.by_action && stats.by_action.length > 0 ? (
+                                <div className="h-[260px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart
+                                            data={stats.by_action.map((a) => ({ name: formatActionLabel(a.action_type), count: a.count }))}
+                                            layout="vertical"
+                                            margin={{ left: 10, right: 30 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                                            <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="name" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
+                                            <Tooltip
+                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                formatter={(value: any) => [value, 'Events']}
+                                            />
+                                            <Bar dataKey="count" fill={SERIES_ORANGE} radius={[0, 4, 4, 0]} maxBarSize={24} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex h-[260px] items-center justify-center text-sm text-gray-400">No data</div>
+                            )}
+                        </div>
+
+                        {/* Entity Breakdown */}
+                        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                            <h3 className="mb-1 text-sm font-semibold text-gray-800">Entity Breakdown</h3>
+                            <p className="mb-4 text-xs text-gray-400">Top entities by event count</p>
+                            {stats?.by_entity && stats.by_entity.length > 0 ? (
+                                <div className="h-[260px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart
+                                            data={stats.by_entity.map((e) => ({ name: e.entity_name, count: e.count }))}
+                                            layout="vertical"
+                                            margin={{ left: 10, right: 30 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                                            <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="name" width={80} tick={{ fill: '#191919', fontSize: 12 }} />
+                                            <Tooltip
+                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                formatter={(value: any) => [value, 'Events']}
+                                            />
+                                            <Bar dataKey="count" fill={SERIES_AQUA} radius={[0, 4, 4, 0]} maxBarSize={24} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex h-[260px] items-center justify-center text-sm text-gray-400">No data</div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Action type details list */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-4 text-sm font-semibold text-gray-800">Action Type Summary</h3>
+                        <div className="divide-y divide-gray-100">
+                            {(stats?.by_action || []).map((item) => {
+                                const pct = stats && stats.total > 0 ? Math.round((item.count / stats.total) * 100) : 0;
+                                return (
+                                    <div key={item.action_type} className="flex items-center justify-between py-3">
+                                        <div className="flex items-center gap-3">
+                                            <span className={`text-xs font-semibold uppercase ${ACTION_ICONS[item.action_type] || 'text-gray-500'}`}>
+                                                {formatActionLabel(item.action_type)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-100">
+                                                <div className="h-full rounded-full bg-gray-300 transition-all" style={{ width: `${pct}%` }} />
+                                            </div>
+                                            <span className="w-10 text-right text-sm font-semibold text-gray-700">{item.count}</span>
+                                            <span className="w-10 text-right text-xs text-gray-400">{pct}%</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                            {(!stats?.by_action || stats.by_action.length === 0) && (
+                                <p className="py-4 text-center text-sm text-gray-400">No actions recorded yet</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
