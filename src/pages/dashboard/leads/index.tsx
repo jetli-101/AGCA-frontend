@@ -340,3 +340,137 @@ export default function LeadsPage() {
         <div className="space-y-5 p-4">
             <BreadCrumb />
 
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">Lead Management</h1>
+                    <p className="mt-1 text-sm text-gray-500">Track, qualify, and convert potential clients.</p>
+                </div>
+                <div className="flex gap-2">
+                    <DefaultButton variant="outline" size="sm" icon={<IconTrendingUp size={16} />} onClick={() => router.push('/dashboard/leads/analytics')}>
+                        Analytics
+                    </DefaultButton>
+                    <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                        Add Lead
+                    </DefaultButton>
+                </div>
+            </div>
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+                <StatCard label="Total Leads" value={analytics.total} icon={IconUsers} color="text-blue-600" />
+                <StatCard label="New" value={analytics.newLeads} icon={IconStar} color="text-purple-600" />
+                <StatCard label="Qualified" value={analytics.qualified} icon={IconTarget} color="text-green-600" />
+                <StatCard label="Converted" value={analytics.converted} icon={IconCheck} color="text-emerald-600" />
+                <StatCard label="Pipeline Value" value={formatCurrency(analytics.totalValue)} icon={IconCurrencyDollar} color="text-orange-600" />
+                <StatCard label="Conversion" value={`${analytics.conversionRate}%`} icon={IconTrendingUp} color="text-cyan-600" />
+                <StatCard label="Avg Score" value={analytics.avgScore} icon={IconStar} color="text-yellow-600" />
+                <StatCard label="Overdue" value={analytics.overdue} icon={IconCalendarEvent} alert={analytics.overdue > 0} color="text-red-600" />
+            </div>
+
+            {/* Leads Table */}
+            <div className="flex items-center gap-2 mb-2">
+                <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                    Add Lead
+                </DefaultButton>
+            </div>
+
+            <DataGrid
+                columns={columns}
+                data={leadList}
+                title="All Leads"
+                loading={loading}
+                onRefresh={() => { dispatch(fetchLeads()); dispatch(fetchLeadStats()); }}
+                actions={actions}
+                idAccessor="id"
+            />
+
+            {/* Create/Edit Modal */}
+            <Modal isOpen={formOpen} onClose={() => { setFormOpen(false); resetForm(); }} title={editMode ? 'Edit Lead' : 'Create Lead'} maxWidth="48rem">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <p className="text-xs font-semibold uppercase text-gray-400">Contact Information</p>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="First Name" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} placeholder="First name" required />
+                        <TextInput label="Last Name" value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} placeholder="Last name" required />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="email@company.com" required />
+                        <TextInput label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+1-555-0100" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Job Title" value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} placeholder="CTO, VP Sales, etc." />
+                        <TextInput label="LinkedIn URL" value={form.linkedin_url} onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })} placeholder="https://linkedin.com/in/..." />
+                    </div>
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Company Details</p>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Company Name" value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} placeholder="Company name" />
+                        <TextInput label="Website" value={form.company_website} onChange={(e) => setForm({ ...form, company_website: e.target.value })} placeholder="https://company.com" />
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                        <SelectInput
+                            label="Company Size"
+                            options={COMPANY_SIZE_OPTIONS}
+                            value={COMPANY_SIZE_OPTIONS.find((o) => o.value === form.company_size) || null}
+                            onChange={(val: any) => setForm({ ...form, company_size: val?.value || '' })}
+                            placeholder="Select size"
+                            isClearable
+                        />
+                        <TextInput label="Industry" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="Technology, Finance..." />
+                        <TextInput label="Country" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} placeholder="Country" />
+                    </div>
+                    <TextInput label="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City" />
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Lead Details</p>
+                    <div className="grid grid-cols-3 gap-4">
+                        <SelectInput
+                            label="Status"
+                            options={STATUS_OPTIONS}
+                            value={STATUS_OPTIONS.find((o) => o.value === form.status) || null}
+                            onChange={(val: any) => setForm({ ...form, status: val?.value || 'new' })}
+                        />
+                        <SelectInput
+                            label="Priority"
+                            options={PRIORITY_OPTIONS}
+                            value={PRIORITY_OPTIONS.find((o) => o.value === form.priority) || null}
+                            onChange={(val: any) => setForm({ ...form, priority: val?.value || 'medium' })}
+                        />
+                        <TextInput label="Score (0-100)" type="number" value={String(form.score)} onChange={(e) => setForm({ ...form, score: parseInt(e.target.value) || 0 })} />
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                        <SelectInput
+                            label="Source"
+                            options={sourceOptions}
+                            value={sourceOptions.find((o) => o.value === form.source) || null}
+                            onChange={(val: any) => setForm({ ...form, source: val?.value || '' })}
+                            placeholder="Select source"
+                            isClearable
+                        />
+                        <SelectInput
+                            label="Assigned To"
+                            options={userOptions}
+                            value={userOptions.find((o) => o.value === form.assigned_to) || null}
+                            onChange={(val: any) => setForm({ ...form, assigned_to: val?.value || '' })}
+                            placeholder="Select user"
+                            isClearable
+                        />
+                        <TextInput label="Estimated Value ($)" type="number" value={String(form.estimated_value)} onChange={(e) => setForm({ ...form, estimated_value: parseFloat(e.target.value) || 0 })} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <SelectInput
+                            label="Tags"
+                            options={tagOptions}
+                            value={tagOptions.filter((o) => form.tag_ids.includes(o.value))}
+                            onChange={(val: any) => setForm({ ...form, tag_ids: val ? val.map((v: any) => v.value) : [] })}
+                            placeholder="Select tags"
+                            isMulti
+                            isClearable
+                        />
+                        <TextInput
+                            label="Next Follow Up"
+                            type="datetime-local"
+                            value={form.next_follow_up}
+                            onChange={(e) => setForm({ ...form, next_follow_up: e.target.value })}
+                        />
+                    </div>
+                    <TextAreaInput label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Internal notes..." />
+
