@@ -86,3 +86,93 @@ export const fetchDealById = createAsyncThunk('pipeline/fetchDealById', async (i
     return res.data;
 });
 
+export const fetchDealStats = createAsyncThunk('pipeline/fetchDealStats', async () => {
+    const res = await api.get(API_URLS.dealStats);
+    return res.data;
+});
+
+export const fetchDealBoard = createAsyncThunk('pipeline/fetchDealBoard', async () => {
+    const res = await api.get(API_URLS.dealBoard);
+    return res.data;
+});
+
+export const createDeal = createAsyncThunk('pipeline/createDeal', async (data: Partial<Deal>) => {
+    const res = await api.post(API_URLS.deals, data);
+    return res.data;
+});
+
+export const updateDeal = createAsyncThunk('pipeline/updateDeal', async ({ id, data }: { id: string; data: Partial<Deal> }) => {
+    const res = await api.patch(API_URLS.dealDetail(id), data);
+    return res.data;
+});
+
+export const deleteDeal = createAsyncThunk('pipeline/deleteDeal', async (id: string) => {
+    await api.delete(API_URLS.dealDetail(id));
+    return id;
+});
+
+export const moveDealStage = createAsyncThunk('pipeline/moveDealStage', async ({ id, stageId }: { id: string; stageId: string }) => {
+    const res = await api.post(API_URLS.dealMoveStage(id), { stage_id: stageId });
+    return res.data;
+});
+
+interface PipelineState {
+    stages: PipelineStage[];
+    deals: Deal[];
+    currentDeal: Deal | null;
+    stats: DealStats | null;
+    board: BoardColumn[];
+    loading: boolean;
+    statsLoading: boolean;
+    boardLoading: boolean;
+    error: string | null;
+}
+
+const initialState: PipelineState = {
+    stages: [],
+    deals: [],
+    currentDeal: null,
+    stats: null,
+    board: [],
+    loading: false,
+    statsLoading: false,
+    boardLoading: false,
+    error: null,
+};
+
+const pipelineSlice = createSlice({
+    name: 'pipeline',
+    initialState,
+    reducers: {},
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchStages.fulfilled, (state, action) => { state.stages = action.payload; })
+            .addCase(fetchDeals.pending, (state) => { state.loading = true; })
+            .addCase(fetchDeals.fulfilled, (state, action) => {
+                state.loading = false;
+                state.deals = action.payload.results ?? action.payload;
+            })
+            .addCase(fetchDeals.rejected, (state, action) => { state.loading = false; state.error = action.error.message || null; })
+            .addCase(fetchDealById.fulfilled, (state, action) => { state.currentDeal = action.payload; })
+            .addCase(fetchDealStats.pending, (state) => { state.statsLoading = true; })
+            .addCase(fetchDealStats.fulfilled, (state, action) => { state.statsLoading = false; state.stats = action.payload; })
+            .addCase(fetchDealStats.rejected, (state) => { state.statsLoading = false; })
+            .addCase(fetchDealBoard.pending, (state) => { state.boardLoading = true; })
+            .addCase(fetchDealBoard.fulfilled, (state, action) => { state.boardLoading = false; state.board = action.payload; })
+            .addCase(fetchDealBoard.rejected, (state) => { state.boardLoading = false; })
+            .addCase(createDeal.fulfilled, (state, action) => { state.deals.unshift(action.payload); })
+            .addCase(updateDeal.fulfilled, (state, action) => {
+                const idx = state.deals.findIndex((d) => d.id === action.payload.id);
+                if (idx >= 0) state.deals[idx] = action.payload;
+            })
+            .addCase(deleteDeal.fulfilled, (state, action) => {
+                state.deals = state.deals.filter((d) => d.id !== action.payload);
+            })
+            .addCase(moveDealStage.fulfilled, (state, action) => {
+                const idx = state.deals.findIndex((d) => d.id === action.payload.id);
+                if (idx >= 0) state.deals[idx] = action.payload;
+            });
+    },
+});
+
+export default pipelineSlice.reducer;
