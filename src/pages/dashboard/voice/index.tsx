@@ -143,3 +143,113 @@ export default function VoicePage() {
                 </div>
             </div>
 
+            {/* Chat Area */}
+            <div className="flex-1 overflow-y-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div className="space-y-4">
+                    {messages.map((msg, i) => (
+                        <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                            {msg.role === 'assistant' && (
+                                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-50">
+                                    <IconRobot size={16} className="text-orange-600" />
+                                </div>
+                            )}
+                            <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${
+                                msg.role === 'user'
+                                    ? 'bg-orange-600 text-white'
+                                    : 'border border-gray-100 bg-gray-50 text-gray-800'
+                            }`}>
+                                <p className="text-sm leading-relaxed">{msg.text}</p>
+                                <p className={`mt-1 text-[10px] ${msg.role === 'user' ? 'text-orange-200' : 'text-gray-400'}`}>
+                                    {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                </p>
+                            </div>
+                            {msg.role === 'user' && (
+                                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-100">
+                                    <IconUser size={16} className="text-gray-600" />
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                    {processing && (
+                        <div className="flex gap-3">
+                            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-50">
+                                <IconRobot size={16} className="text-orange-600" />
+                            </div>
+                            <div className="rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3">
+                                <IconLoader2 size={16} className="animate-spin text-orange-500" />
+                            </div>
+                        </div>
+                    )}
+                    {transcript && listening && (
+                        <div className="flex justify-end gap-3">
+                            <div className="max-w-[75%] rounded-2xl bg-orange-100 px-4 py-2.5">
+                                <p className="text-sm italic text-orange-700">{transcript}...</p>
+                            </div>
+                        </div>
+                    )}
+                    <div ref={chatEndRef} />
+                </div>
+            </div>
+
+            {/* Input Area */}
+            <div className="mt-3 flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm">
+                <button
+                    onClick={toggleListening}
+                    disabled={!supported}
+                    className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full transition ${
+                        listening
+                            ? 'animate-pulse bg-red-500 text-white'
+                            : 'border-2 border-orange-200 bg-orange-50 text-orange-600 hover:bg-orange-100'
+                    } disabled:cursor-not-allowed disabled:opacity-30`}
+                >
+                    {listening ? <IconMicrophoneOff size={22} /> : <IconMicrophone size={22} />}
+                </button>
+
+                <input
+                    type="text"
+                    value={textInput}
+                    onChange={(e) => setTextInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder={listening ? 'Listening... speak now' : 'Type a message or click the mic to speak...'}
+                    className="flex-1 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-orange-300 focus:ring-2 focus:ring-orange-100"
+                    disabled={processing}
+                />
+
+                <DefaultButton
+                    variant="primary"
+                    onClick={() => handleSend(textInput)}
+                    disabled={!textInput.trim() || processing}
+                    icon={<IconMessage size={16} />}
+                >
+                    Send
+                </DefaultButton>
+            </div>
+
+            {!supported && (
+                <p className="mt-2 text-center text-xs text-red-500">
+                    Voice recognition is not supported in this browser. Use Chrome for voice features, or type your messages.
+                </p>
+            )}
+
+            {/* Quick Actions */}
+            <div className="mt-3 flex flex-wrap gap-2">
+                {[
+                    'What is the status?',
+                    'Run the agents',
+                    'Find new businesses',
+                    'How many leads do we have?',
+                    'Qualify the new leads',
+                ].map((q) => (
+                    <button
+                        key={q}
+                        onClick={() => handleSend(q)}
+                        disabled={processing}
+                        className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 disabled:opacity-50"
+                    >
+                        {q}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
