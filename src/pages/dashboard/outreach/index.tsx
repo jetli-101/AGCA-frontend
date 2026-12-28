@@ -245,3 +245,87 @@ export default function OutreachPage() {
         </div>
     );
 
+    return (
+        <div className="space-y-4">
+            <Breadcrumb />
+
+            <div className="flex items-center justify-between">
+                <h1 className="text-xl font-bold text-gray-900">Outreach Centre</h1>
+                <div className="flex items-center gap-2">
+                    {tab === 'campaigns' ? (
+                        <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={() => { setForm({ campaign_type: 'email', status: 'draft' }); setCreateCampOpen(true); }}>
+                            New Campaign
+                        </DefaultButton>
+                    ) : (
+                        <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={() => { setForm({ channel: 'email' }); setCreateMsgOpen(true); }}>
+                            New Message
+                        </DefaultButton>
+                    )}
+                </div>
+            </div>
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+                <StatCard label="Campaigns" value={stats?.total_campaigns ?? 0} icon={IconSend} color="text-blue-600" />
+                <StatCard label="Messages Sent" value={stats?.total_sent ?? 0} icon={IconMail} color="text-purple-600" />
+                <StatCard label="Open Rate" value={`${stats?.open_rate ?? 0}%`} icon={IconMailOpened} color="text-green-600" />
+                <StatCard label="Reply Rate" value={`${stats?.reply_rate ?? 0}%`} icon={IconMessage} color="text-orange-600" />
+                <StatCard label="Active" value={stats?.active ?? 0} icon={IconPlayerPlay} color="text-cyan-600" />
+            </div>
+
+            {/* Tabs */}
+            <div className="flex gap-1 border-b border-gray-100">
+                <button onClick={() => setTab('campaigns')} className={`px-4 py-2 text-sm font-medium ${tab === 'campaigns' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'}`}>
+                    Campaigns ({campaigns.length})
+                </button>
+                <button onClick={() => setTab('messages')} className={`px-4 py-2 text-sm font-medium ${tab === 'messages' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'}`}>
+                    Messages ({messages.length})
+                </button>
+            </div>
+
+            {tab === 'campaigns' ? (
+                <DataGrid
+                    title="Campaigns"
+                    columns={campColumns}
+                    data={campaigns}
+                    searchable
+                    sortable
+                    paginate
+                    rowsPerPage={15}
+                    exportable
+                    printable
+                    actions={campActions}
+                    loading={loading}
+                    onRefresh={refreshAll}
+                    onRowClick={(row: Campaign) => { setSelectedCamp(row); setViewCampOpen(true); }}
+                    emptyMessage="No campaigns found"
+                />
+            ) : (
+                <DataGrid
+                    title="Messages"
+                    columns={msgColumns}
+                    data={messages}
+                    searchable
+                    sortable
+                    paginate
+                    rowsPerPage={15}
+                    exportable
+                    printable
+                    actions={msgActions}
+                    loading={loading}
+                    onRefresh={refreshAll}
+                    onRowClick={(row: OutreachMessage) => { setSelectedMsg(row); setViewMsgOpen(true); }}
+                    emptyMessage="No messages found"
+                />
+            )}
+
+            {/* Create Campaign */}
+            <Modal isOpen={createCampOpen} onClose={() => setCreateCampOpen(false)} title="Create Campaign" maxWidth="550px">
+                <CampaignForm onSubmit={handleCreateCamp} submitLabel="Create Campaign" />
+            </Modal>
+
+            {/* Edit Campaign */}
+            <Modal isOpen={editCampOpen} onClose={() => setEditCampOpen(false)} title="Edit Campaign" maxWidth="550px">
+                <CampaignForm onSubmit={handleUpdateCamp} submitLabel="Save Changes" />
+            </Modal>
+
