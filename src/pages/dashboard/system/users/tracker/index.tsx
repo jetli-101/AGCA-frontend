@@ -398,3 +398,44 @@ export default function UserTracker() {
     );
 }
 
+function HealthItem({ label, value, detail, status }: { label: string; value: number; detail: string; status: 'good' | 'warning' | 'critical' }) {
+    const colors = {
+        good: { bar: 'bg-green-500', text: 'text-green-600' },
+        warning: { bar: 'bg-yellow-500', text: 'text-yellow-600' },
+        critical: { bar: 'bg-red-500', text: 'text-red-600' },
+    };
+    const c = colors[status];
+    return (
+        <div className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">{label}</span>
+                <span className={`text-lg font-bold ${c.text}`}>{value}%</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                <div className={`h-full rounded-full ${c.bar} transition-all`} style={{ width: `${Math.min(value, 100)}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-gray-400">{detail}</p>
+        </div>
+    );
+}
+
+function SecurityCard({ icon: Icon, title, count, status, description }: { icon: any; title: string; count: number; status: 'good' | 'warning' | 'critical'; description: string }) {
+    const styles = {
+        good: { iconColor: 'text-green-500', badgeColor: 'text-green-600' },
+        warning: { iconColor: 'text-yellow-500', badgeColor: 'text-yellow-600' },
+        critical: { iconColor: 'text-red-500', badgeColor: 'text-red-600' },
+    };
+    const s = styles[status];
+    return (
+        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+                <Icon size={20} className={s.iconColor} />
+                <span className={`text-xs font-semibold ${s.badgeColor}`}>
+                    {count === 0 ? 'Clear' : `${count} found`}
+                </span>
+            </div>
+            <h4 className="text-sm font-semibold text-gray-800">{title}</h4>
+            <p className="mt-1 text-xs text-gray-500">{description}</p>
+        </div>
+    );
+}
