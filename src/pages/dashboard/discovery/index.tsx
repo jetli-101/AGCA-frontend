@@ -248,3 +248,93 @@ export default function DiscoveryPage() {
                 <StatCard label="Avg Score" value={analytics.avgScore} icon={IconBulb} color="text-purple-600" />
             </div>
 
+            <DataGrid
+                columns={columns}
+                data={list}
+                title="Discovered Businesses"
+                loading={loading}
+                onRefresh={() => { dispatch(fetchDiscoveries()); dispatch(fetchDiscoveryStats()); }}
+                actions={actions}
+                idAccessor="id"
+            />
+
+            {/* Create Modal */}
+            <Modal isOpen={formOpen} onClose={() => { setFormOpen(false); resetForm(); }} title="Add Discovered Business" maxWidth="44rem">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <TextInput label="Business Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Company name" required />
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://..." />
+                        <SelectInput label="Industry" options={INDUSTRY_OPTIONS} value={INDUSTRY_OPTIONS.find((o) => o.value === form.industry) || null} onChange={(opt: any) => setForm({ ...form, industry: opt?.value || '' })} placeholder="Select industry..." />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Country" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} placeholder="Country" required />
+                        <TextInput label="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Discovery Source" value={form.discovery_source} onChange={(e) => setForm({ ...form, discovery_source: e.target.value })} placeholder="e.g. Google, LinkedIn..." />
+                        <TextInput label="Opportunity Score (0-100)" type="number" value={form.opportunity_score} onChange={(e) => setForm({ ...form, opportunity_score: parseInt(e.target.value) || 0 })} />
+                    </div>
+                    <TextAreaInput label="Opportunity Summary" value={form.opportunity_summary} onChange={(e) => setForm({ ...form, opportunity_summary: e.target.value })} placeholder="What technology opportunities exist..." />
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Contact</p>
+                    <div className="grid grid-cols-3 gap-4">
+                        <TextInput label="Name" value={form.contact_name} onChange={(e) => setForm({ ...form, contact_name: e.target.value })} placeholder="Contact name" />
+                        <TextInput label="Email" value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} placeholder="email@company.com" />
+                        <TextInput label="Role" value={form.contact_role} onChange={(e) => setForm({ ...form, contact_role: e.target.value })} placeholder="CEO, CTO..." />
+                    </div>
+
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton variant="primary" type="submit" disabled={submitting}>
+                            {submitting ? 'Saving...' : 'Add Business'}
+                        </DefaultButton>
+                        <CancelButton onClick={() => { setFormOpen(false); resetForm(); }}>Cancel</CancelButton>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* View Modal */}
+            <Modal isOpen={viewOpen} onClose={() => setViewOpen(false)} title="Business Details" maxWidth="48rem">
+                {(business || selected) && (() => {
+                    const b = business || selected!;
+                    return (
+                        <div className="space-y-5">
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-200">
+                                    <IconBuilding size={24} className="text-gray-400" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-gray-900">{b.name}</h3>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[b.status]}`}>{b.status.replace(/_/g, ' ')}</span>
+                                        <span className="text-gray-300">|</span>
+                                        <span className="text-xs text-gray-500">{b.industry}</span>
+                                        <span className="text-gray-300">|</span>
+                                        <span className="text-xs text-gray-500">{b.city}, {b.country}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-4">
+                                <div>
+                                    <p className="text-xs font-medium text-gray-400">Opportunity Score</p>
+                                    <p className="text-2xl font-bold" style={{ color: scoreColor(b.opportunity_score) }}>{b.opportunity_score}/100</p>
+                                    <p className="text-xs font-semibold" style={{ color: scoreColor(b.opportunity_score) }}>{scoreLabel(b.opportunity_score)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-medium text-gray-400">Website Quality</p>
+                                    <p className={`text-sm font-bold uppercase ${WEBSITE_QUALITY_COLORS[b.website_quality]}`}>{b.has_website ? b.website_quality : 'No Website'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-medium text-gray-400">Source</p>
+                                    <p className="text-sm text-gray-700">{b.discovery_source || '—'}</p>
+                                    {b.discovered_by_agent && <p className="text-xs text-purple-500">AI: {b.agent_name}</p>}
+                                </div>
+                            </div>
+
+                            {b.opportunity_summary && (
+                                <div>
+                                    <p className="text-xs font-semibold uppercase text-gray-400 mb-1">Opportunity Summary</p>
+                                    <p className="text-sm text-gray-700">{b.opportunity_summary}</p>
+                                </div>
+                            )}
+
