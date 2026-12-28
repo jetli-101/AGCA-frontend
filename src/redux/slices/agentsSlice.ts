@@ -94,3 +94,102 @@ const initialState: AgentsState = {
     total: 0,
 };
 
+export const fetchAgents = createAsyncThunk('agents/fetchAgents', async (params?: Record<string, any>) => {
+    const response = await api.get(API_URLS.agentInstances, { params });
+    return response.data;
+});
+
+export const fetchAgentById = createAsyncThunk('agents/fetchAgentById', async (id: string) => {
+    const response = await api.get(API_URLS.agentInstanceDetail(id));
+    return response.data;
+});
+
+export const fetchAgentStats = createAsyncThunk('agents/fetchAgentStats', async () => {
+    const response = await api.get(API_URLS.agentInstanceStats);
+    return response.data;
+});
+
+export const createAgent = createAsyncThunk('agents/createAgent', async (data: Record<string, any>) => {
+    const response = await api.post(API_URLS.agentInstances, data);
+    return response.data;
+});
+
+export const updateAgent = createAsyncThunk('agents/updateAgent', async ({ id, data }: { id: string; data: Record<string, any> }) => {
+    const response = await api.put(API_URLS.agentInstanceDetail(id), data);
+    return response.data;
+});
+
+export const deleteAgent = createAsyncThunk('agents/deleteAgent', async (id: string) => {
+    await api.delete(API_URLS.agentInstanceDetail(id));
+    return id;
+});
+
+export const toggleAgentStatus = createAsyncThunk('agents/toggleStatus', async (id: string) => {
+    const response = await api.post(API_URLS.agentInstanceToggle(id));
+    return response.data;
+});
+
+export const disableAgent = createAsyncThunk('agents/disableAgent', async (id: string) => {
+    const response = await api.post(API_URLS.agentInstanceDisable(id));
+    return response.data;
+});
+
+export const fetchAgentTasks = createAsyncThunk('agents/fetchTasks', async (params?: Record<string, any>) => {
+    const response = await api.get(API_URLS.agentTasks, { params });
+    return response.data;
+});
+
+export const fetchAgentLogs = createAsyncThunk('agents/fetchLogs', async (params?: Record<string, any>) => {
+    const response = await api.get(API_URLS.agentLogs, { params });
+    return response.data;
+});
+
+const agentsSlice = createSlice({
+    name: 'agents',
+    initialState,
+    reducers: {
+        clearAgentError: (state) => { state.error = null; },
+        clearAgent: (state) => { state.agent = null; },
+    },
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchAgents.pending, (state) => { state.loading = true; state.error = null; })
+            .addCase(fetchAgents.fulfilled, (state, action) => {
+                state.loading = false;
+                state.agents = action.payload.results || action.payload;
+                state.total = action.payload.count || (action.payload.results || action.payload).length;
+            })
+            .addCase(fetchAgents.rejected, (state, action) => { state.loading = false; state.error = action.error.message || 'Failed to fetch agents'; })
+            .addCase(fetchAgentById.pending, (state) => { state.loading = true; })
+            .addCase(fetchAgentById.fulfilled, (state, action) => { state.loading = false; state.agent = action.payload; })
+            .addCase(fetchAgentById.rejected, (state, action) => { state.loading = false; state.error = action.error.message || 'Failed to fetch agent'; })
+            .addCase(fetchAgentStats.fulfilled, (state, action) => { state.stats = action.payload; })
+            .addCase(createAgent.fulfilled, (state, action) => { state.agents.unshift(action.payload); state.total += 1; })
+            .addCase(updateAgent.fulfilled, (state, action) => {
+                const idx = state.agents.findIndex((a) => a.id === action.payload.id);
+                if (idx !== -1) state.agents[idx] = action.payload;
+                if (state.agent?.id === action.payload.id) state.agent = action.payload;
+            })
+            .addCase(deleteAgent.fulfilled, (state, action) => {
+                state.agents = state.agents.filter((a) => a.id !== action.payload);
+                state.total -= 1;
+            })
+            .addCase(toggleAgentStatus.fulfilled, (state, action) => {
+                const idx = state.agents.findIndex((a) => a.id === action.payload.id);
+                if (idx !== -1) state.agents[idx] = action.payload;
+            })
+            .addCase(disableAgent.fulfilled, (state, action) => {
+                const idx = state.agents.findIndex((a) => a.id === action.payload.id);
+                if (idx !== -1) state.agents[idx] = action.payload;
+            })
+            .addCase(fetchAgentTasks.fulfilled, (state, action) => {
+                state.tasks = action.payload.results || action.payload;
+            })
+            .addCase(fetchAgentLogs.fulfilled, (state, action) => {
+                state.logs = action.payload.results || action.payload;
+            });
+    },
+});
+
+export const { clearAgentError, clearAgent } = agentsSlice.actions;
+export default agentsSlice.reducer;
