@@ -116,3 +116,102 @@ function TreeNode({
     );
 }
 
+export default function ModuleTreeView() {
+    const dispatch = useDispatch<AppDispatch>();
+    const router = useRouter();
+    const { modules, loading } = useSelector((state: RootState) => state.modules);
+
+    const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
+    const [searchQuery, setSearchQuery] = useState('');
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedModule, setSelectedModule] = useState<any>(null);
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => { dispatch(fetchAllModules()); }, [dispatch]);
+
+    const moduleList = Array.isArray(modules) ? modules : [];
+
+    const treeData = useMemo(() => {
+        const query = searchQuery.toLowerCase();
+        const filtered = query
+            ? moduleList.filter((m) =>
+                m.name.toLowerCase().includes(query) ||
+                m.text_id.toLowerCase().includes(query) ||
+                (m.description && m.description.toLowerCase().includes(query)))
+            : moduleList;
+
+        const moduleMap = new Map<string, TreeModule>();
+        const roots: TreeModule[] = [];
+
+        filtered.forEach((m) => {
+            moduleMap.set(m.id, { ...m, children: [] });
+        });
+
+        filtered.forEach((m) => {
+            const node = moduleMap.get(m.id)!;
+            if (m.parent && moduleMap.has(m.parent)) {
+                moduleMap.get(m.parent)!.children.push(node);
+            } else {
+                roots.push(node);
+            }
+        });
+
+        const sort = (nodes: TreeModule[]) => {
+            nodes.sort((a, b) => a.order_no - b.order_no);
+            nodes.forEach((n) => { if (n.children.length) sort(n.children); });
+        };
+        sort(roots);
+        return roots;
+    }, [moduleList, searchQuery]);
+
+    useEffect(() => {
+        if (searchQuery) {
+            const newExpanded = new Set(expandedNodes);
+            moduleList.forEach((m) => { if (m.parent) newExpanded.add(m.parent); });
+            setExpandedNodes(newExpanded);
+        }
+    }, [searchQuery]);
+
+    const analytics = useMemo(() => {
+        const parents = moduleList.filter((m) => !m.parent);
+        const children = moduleList.filter((m) => m.parent);
+        return { total: moduleList.length, parents: parents.length, children: children.length };
+    }, [moduleList]);
+
+    const toggleNode = (id: string) => {
+        const next = new Set(expandedNodes);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        setExpandedNodes(next);
+    };
+
+    const expandAll = () => {
+        setExpandedNodes(new Set(moduleList.map((m) => m.id)));
+    };
+
+    const collapseAll = () => {
+        setExpandedNodes(new Set());
+    };
+
+    const handleDelete = async () => {
+        if (!selectedModule) return;
+        setSubmitting(true);
+        try {
+            await dispatch(deleteModule(selectedModule.id)).unwrap();
+            toast.success('Module deleted');
+            dispatch(fetchAllModules());
+        } catch { toast.error('Failed to delete module'); }
+        finally { setSubmitting(false); setConfirmOpen(false); setSelectedModule(null); }
+    };
+
+    if (loading && moduleList.length === 0) {
+        return (
+            <div className="flex h-[60vh] items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                    <IconLoader2 className="h-10 w-10 animate-spin text-orange-500" />
+                    <p className="text-sm text-gray-500">Loading module tree...</p>
+                </div>
+            </div>
+        );
+    }
+
