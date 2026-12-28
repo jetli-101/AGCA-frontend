@@ -338,3 +338,94 @@ export default function DiscoveryPage() {
                                 </div>
                             )}
 
+                            {b.technology_gaps && b.technology_gaps.length > 0 && (
+                                <div>
+                                    <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Technology Gaps</p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {b.technology_gaps.map((gap: string) => (
+                                            <span key={gap} className="rounded-full border border-red-200 px-2.5 py-0.5 text-xs text-red-600">{gap.replace(/_/g, ' ')}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {b.recommended_services && b.recommended_services.length > 0 && (
+                                <div>
+                                    <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Recommended Services</p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {b.recommended_services.map((svc: string) => (
+                                            <span key={svc} className="rounded-full border border-green-200 px-2.5 py-0.5 text-xs text-green-600">{svc}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {b.buying_signals && b.buying_signals.length > 0 && (
+                                <div>
+                                    <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Buying Signals</p>
+                                    <div className="space-y-2">
+                                        {b.buying_signals.map((sig: any) => (
+                                            <div key={sig.id} className="flex items-start gap-3 rounded-lg border border-gray-100 p-3">
+                                                <IconCellSignal4 size={16} className={sig.confidence === 'high' ? 'text-green-500' : sig.confidence === 'medium' ? 'text-yellow-500' : 'text-gray-400'} />
+                                                <div>
+                                                    <p className="text-sm font-medium text-gray-800">{sig.description}</p>
+                                                    <div className="flex gap-2 mt-0.5">
+                                                        <span className="text-xs text-gray-400">{sig.signal_type.replace(/_/g, ' ')}</span>
+                                                        <span className="text-xs font-semibold uppercase text-gray-500">{sig.confidence}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {b.website_analysis && (
+                                <div>
+                                    <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Website Analysis</p>
+                                    <div className="rounded-lg border border-gray-100 p-3 space-y-2">
+                                        <div className="grid grid-cols-4 gap-3 text-xs">
+                                            <div><span className="text-gray-400">Responsive:</span> <span className={b.website_analysis.is_responsive ? 'text-green-600' : 'text-red-600'}>{b.website_analysis.is_responsive ? 'Yes' : 'No'}</span></div>
+                                            <div><span className="text-gray-400">SSL:</span> <span className={b.website_analysis.has_ssl ? 'text-green-600' : 'text-red-600'}>{b.website_analysis.has_ssl ? 'Yes' : 'No'}</span></div>
+                                            <div><span className="text-gray-400">Performance:</span> <span className="text-gray-700">{b.website_analysis.performance_score}/100</span></div>
+                                            <div><span className="text-gray-400">Design:</span> <span className={WEBSITE_QUALITY_COLORS[b.website_analysis.design_quality]}>{b.website_analysis.design_quality}</span></div>
+                                        </div>
+                                        {b.website_analysis.findings && <p className="text-sm text-gray-600">{b.website_analysis.findings}</p>}
+                                        {b.website_analysis.missing_features?.length > 0 && (
+                                            <div className="flex flex-wrap gap-1">
+                                                {b.website_analysis.missing_features.map((f: string) => (
+                                                    <span key={f} className="rounded border border-orange-200 px-2 py-0.5 text-xs text-orange-600">{f}</span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {(b.contact_name || b.contact_email) && (
+                                <div>
+                                    <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Decision Maker</p>
+                                    <div className="grid grid-cols-3 gap-4">
+                                        <div><p className="text-xs text-gray-400">Name</p><p className="text-sm text-gray-800">{b.contact_name || '—'}</p></div>
+                                        <div><p className="text-xs text-gray-400">Email</p><p className="text-sm text-gray-800">{b.contact_email || '—'}</p></div>
+                                        <div><p className="text-xs text-gray-400">Role</p><p className="text-sm text-gray-800">{b.contact_role || '—'}</p></div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })()}
+            </Modal>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Business"
+                message={`Are you sure you want to delete "${selected?.name}"?`}
+                destructive
+            />
+        </div>
+    );
+}
+
