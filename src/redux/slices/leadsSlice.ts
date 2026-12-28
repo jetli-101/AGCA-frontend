@@ -116,3 +116,123 @@ export const fetchLeadById = createAsyncThunk('leads/fetchById', async (id: stri
     }
 });
 
+export const fetchLeadStats = createAsyncThunk('leads/fetchStats', async (_, { rejectWithValue }) => {
+    try {
+        const response = await api.get(API_URLS.leadStats);
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to fetch stats');
+    }
+});
+
+export const fetchLeadSources = createAsyncThunk('leads/fetchSources', async (_, { rejectWithValue }) => {
+    try {
+        const response = await api.get(API_URLS.leadSources);
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to fetch sources');
+    }
+});
+
+export const fetchLeadTags = createAsyncThunk('leads/fetchTags', async (_, { rejectWithValue }) => {
+    try {
+        const response = await api.get(API_URLS.leadTags);
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to fetch tags');
+    }
+});
+
+export const createLead = createAsyncThunk('leads/create', async (data: any, { rejectWithValue }) => {
+    try {
+        const response = await api.post(API_URLS.leads, data);
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to create lead');
+    }
+});
+
+export const updateLead = createAsyncThunk('leads/update', async ({ id, data }: { id: string; data: any }, { rejectWithValue }) => {
+    try {
+        const response = await api.patch(API_URLS.leadDetail(id), data);
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to update lead');
+    }
+});
+
+export const deleteLead = createAsyncThunk('leads/delete', async (id: string, { rejectWithValue }) => {
+    try {
+        await api.delete(API_URLS.leadDetail(id));
+        return id;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to delete lead');
+    }
+});
+
+export const convertLead = createAsyncThunk('leads/convert', async (id: string, { rejectWithValue }) => {
+    try {
+        const response = await api.post(API_URLS.leadConvert(id));
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to convert lead');
+    }
+});
+
+export const markLeadLost = createAsyncThunk('leads/markLost', async ({ id, reason }: { id: string; reason: string }, { rejectWithValue }) => {
+    try {
+        const response = await api.post(API_URLS.leadMarkLost(id), { reason });
+        return response.data;
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data || 'Failed to mark lead as lost');
+    }
+});
+
+const leadsSlice = createSlice({
+    name: 'leads',
+    initialState,
+    reducers: {
+        clearCurrentLead(state) {
+            state.currentLead = null;
+        },
+    },
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchLeads.pending, (state) => { state.loading = true; state.error = null; })
+            .addCase(fetchLeads.fulfilled, (state, action) => {
+                state.loading = false;
+                state.leads = action.payload.results || action.payload;
+            })
+            .addCase(fetchLeads.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+
+            .addCase(fetchLeadById.fulfilled, (state, action) => { state.currentLead = action.payload; })
+
+            .addCase(fetchLeadStats.pending, (state) => { state.statsLoading = true; })
+            .addCase(fetchLeadStats.fulfilled, (state, action) => { state.statsLoading = false; state.stats = action.payload; })
+            .addCase(fetchLeadStats.rejected, (state) => { state.statsLoading = false; })
+
+            .addCase(fetchLeadSources.fulfilled, (state, action) => { state.sources = action.payload; })
+            .addCase(fetchLeadTags.fulfilled, (state, action) => { state.tags = action.payload; })
+
+            .addCase(createLead.fulfilled, (state, action) => { state.leads.unshift(action.payload); })
+            .addCase(updateLead.fulfilled, (state, action) => {
+                const idx = state.leads.findIndex((l) => l.id === action.payload.id);
+                if (idx !== -1) state.leads[idx] = action.payload;
+                if (state.currentLead?.id === action.payload.id) state.currentLead = action.payload;
+            })
+            .addCase(deleteLead.fulfilled, (state, action) => {
+                state.leads = state.leads.filter((l) => l.id !== action.payload);
+            })
+            .addCase(convertLead.fulfilled, (state, action) => {
+                const idx = state.leads.findIndex((l) => l.id === action.payload.id);
+                if (idx !== -1) state.leads[idx] = action.payload;
+            })
+            .addCase(markLeadLost.fulfilled, (state, action) => {
+                const idx = state.leads.findIndex((l) => l.id === action.payload.id);
+                if (idx !== -1) state.leads[idx] = action.payload;
+            });
+    },
+});
+
+export const { clearCurrentLead } = leadsSlice.actions;
+export default leadsSlice.reducer;
