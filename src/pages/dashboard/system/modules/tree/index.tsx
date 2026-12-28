@@ -215,3 +215,99 @@ export default function ModuleTreeView() {
         );
     }
 
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">Module Hierarchy Tree</h1>
+                    <p className="mt-1 text-sm text-gray-500">Visual tree structure of all system modules.</p>
+                </div>
+                <DefaultButton
+                    variant="outline"
+                    size="sm"
+                    icon={<IconArrowLeft size={16} />}
+                    onClick={() => router.push('/dashboard/system/modules')}
+                >
+                    Back to Modules
+                </DefaultButton>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Total Modules</span>
+                        <IconApps size={18} className="text-gray-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-gray-900">{analytics.total}</p>
+                </div>
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Parent Modules</span>
+                        <IconFolder size={18} className="text-orange-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-orange-600">{analytics.parents}</p>
+                </div>
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Child Modules</span>
+                        <IconFile size={18} className="text-blue-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-blue-600">{analytics.children}</p>
+                </div>
+            </div>
+
+            <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative flex-1">
+                        <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <input
+                            type="text"
+                            placeholder="Search modules by name, ID, or description..."
+                            className="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-3 text-sm focus:border-orange-300 focus:outline-none focus:ring-1 focus:ring-orange-300"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+                    <div className="flex gap-2">
+                        <DefaultButton variant="outline" size="sm" onClick={expandAll}>Expand All</DefaultButton>
+                        <DefaultButton variant="outline" size="sm" onClick={collapseAll}>Collapse All</DefaultButton>
+                        <DefaultButton variant="outline" size="sm" icon={<IconRefresh size={14} />} onClick={() => dispatch(fetchAllModules())}>Refresh</DefaultButton>
+                    </div>
+                </div>
+
+                <div className="p-4">
+                    {treeData.length === 0 ? (
+                        <div className="py-12 text-center">
+                            <p className="text-gray-400">{searchQuery ? 'No modules match your search.' : 'No modules found.'}</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-0.5">
+                            {treeData.map((module) => (
+                                <TreeNode
+                                    key={module.id}
+                                    module={module}
+                                    expandedNodes={expandedNodes}
+                                    toggleNode={toggleNode}
+                                    onDelete={(mod) => { setSelectedModule(mod); setConfirmOpen(true); }}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                title="Delete Module"
+                message={<>Are you sure you want to delete <strong>{selectedModule?.name}</strong>? This will also remove all child modules.</>}
+                confirmLabel="Delete"
+                destructive
+                onConfirm={handleDelete}
+                onCancel={() => { setConfirmOpen(false); setSelectedModule(null); }}
+                loading={submitting}
+            />
+        </div>
+    );
+}
