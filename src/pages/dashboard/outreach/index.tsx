@@ -63,3 +63,98 @@ const CHANNEL_OPTIONS = [
     { value: 'sms', label: 'SMS' },
 ];
 
+export default function OutreachPage() {
+    const dispatch = useDispatch<AppDispatch>();
+    const { campaigns, campaignStats, messages, templates, loading, statsLoading } = useSelector((s: RootState) => s.outreach);
+    const { leads } = useSelector((s: RootState) => s.leads);
+
+    const [tab, setTab] = useState<'campaigns' | 'messages'>('campaigns');
+    const [createCampOpen, setCreateCampOpen] = useState(false);
+    const [editCampOpen, setEditCampOpen] = useState(false);
+    const [viewCampOpen, setViewCampOpen] = useState(false);
+    const [createMsgOpen, setCreateMsgOpen] = useState(false);
+    const [viewMsgOpen, setViewMsgOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [confirmTarget, setConfirmTarget] = useState<{ type: 'campaign' | 'message'; item: any } | null>(null);
+    const [selectedCamp, setSelectedCamp] = useState<Campaign | null>(null);
+    const [selectedMsg, setSelectedMsg] = useState<OutreachMessage | null>(null);
+    const [form, setForm] = useState<Record<string, any>>({});
+
+    useEffect(() => {
+        dispatch(fetchCampaigns());
+        dispatch(fetchCampaignStats());
+        dispatch(fetchMessages());
+        dispatch(fetchTemplates());
+        dispatch(fetchLeads());
+    }, [dispatch]);
+
+    const templateOptions = useMemo(() => (Array.isArray(templates) ? templates : []).map((t) => ({ value: t.id, label: t.name })), [templates]);
+    const leadOptions = useMemo(() => (Array.isArray(leads) ? leads : []).map((l: any) => ({ value: l.id, label: l.full_name || `${l.first_name} ${l.last_name}` })), [leads]);
+
+    const stats = campaignStats;
+
+    const refreshAll = () => {
+        dispatch(fetchCampaigns());
+        dispatch(fetchCampaignStats());
+        dispatch(fetchMessages());
+    };
+
+    // Campaign columns
+    const campColumns: Column[] = [
+        { accessor: 'name', title: 'Campaign', sortable: true },
+        { accessor: 'campaign_type', title: 'Type', sortable: true, render: (row: Campaign) => (
+            <span className="text-sm capitalize">{row.campaign_type.replace('_', ' ')}</span>
+        )},
+        { accessor: 'status', title: 'Status', sortable: true, render: (row: Campaign) => (
+            <span className={`text-sm font-medium capitalize ${STATUS_COLORS[row.status] || ''}`}>{row.status}</span>
+        )},
+        { accessor: 'lead_count', title: 'Leads', sortable: true },
+        { accessor: 'message_count', title: 'Messages', sortable: true },
+        { accessor: 'template_name', title: 'Template', sortable: true, render: (row: Campaign) => row.template_name || '-' },
+        { accessor: 'created_at', title: 'Created', sortable: true, render: (row: Campaign) => new Date(row.created_at).toLocaleDateString() },
+    ];
+
+    const campActions = (row: Campaign) => (
+        <>
+            <button onClick={() => { setSelectedCamp(row); setViewCampOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEye size={16} /> View
+            </button>
+            <button onClick={() => openEditCamp(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEdit size={16} /> Edit
+            </button>
+            <button onClick={() => { setConfirmTarget({ type: 'campaign', item: row }); setConfirmOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-50">
+                <IconTrash size={16} /> Delete
+            </button>
+        </>
+    );
+
+    // Message columns
+    const msgColumns: Column[] = [
+        { accessor: 'subject', title: 'Subject', sortable: true },
+        { accessor: 'recipient_name', title: 'Recipient', sortable: true },
+        { accessor: 'channel', title: 'Channel', sortable: true, render: (row: OutreachMessage) => (
+            <span className="flex items-center gap-1 text-sm capitalize">
+                {row.channel === 'email' && <IconMail size={14} />}
+                {row.channel === 'linkedin' && <IconBrandLinkedin size={14} />}
+                {row.channel === 'phone' && <IconPhone size={14} />}
+                {row.channel}
+            </span>
+        )},
+        { accessor: 'status', title: 'Status', sortable: true, render: (row: OutreachMessage) => (
+            <span className={`text-sm font-medium capitalize ${MSG_STATUS_COLORS[row.status] || ''}`}>{row.status}</span>
+        )},
+        { accessor: 'campaign_name', title: 'Campaign', sortable: true, render: (row: OutreachMessage) => row.campaign_name || '-' },
+        { accessor: 'sent_at', title: 'Sent', sortable: true, render: (row: OutreachMessage) => row.sent_at ? new Date(row.sent_at).toLocaleDateString() : '-' },
+    ];
+
+    const msgActions = (row: OutreachMessage) => (
+        <>
+            <button onClick={() => { setSelectedMsg(row); setViewMsgOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEye size={16} /> View
+            </button>
+            <button onClick={() => { setConfirmTarget({ type: 'message', item: row }); setConfirmOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-50">
+                <IconTrash size={16} /> Delete
+            </button>
+        </>
+    );
+
