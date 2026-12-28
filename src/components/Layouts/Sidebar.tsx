@@ -245,3 +245,115 @@ export default function Sidebar() {
                                                     const hasChildren = !!item.children && item.children.length > 0;
                                                     const isMenuActive = currentMenu === item.key;
 
+                                                    if (!hasChildren) {
+                                                        return (
+                                                            <li key={item.key} className="menu nav-item">
+                                                                <Link
+                                                                    href={item.href!}
+                                                                    className={`nav-link group relative ${isActive(item.href!) ? 'active' : ''}`}
+                                                                >
+                                                                    <div className="flex items-center">
+                                                                        <Icon className="shrink-0 group-hover:!text-primary" />
+                                                                        {!sidebarCollapsed && (
+                                                                            <span style={{ color: '#0e1726', paddingLeft: '12px' }}>
+                                                                                {item.label}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                    {sidebarCollapsed && (
+                                                                        <div className="pointer-events-none absolute -right-2 top-1/2 z-50 -translate-y-1/2 translate-x-full whitespace-nowrap rounded-lg px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" style={{ backgroundColor: '#111827' }}>
+                                                                            {item.label}
+                                                                            <div className="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45" style={{ backgroundColor: '#111827' }}></div>
+                                                                        </div>
+                                                                    )}
+                                                                </Link>
+                                                            </li>
+                                                        );
+                                                    }
+
+                                                    return (
+                                                        <li key={item.key} className="menu nav-item">
+                                                            <button
+                                                                type="button"
+                                                                className={`${isMenuActive ? 'active' : ''} nav-link group relative w-full`}
+                                                                onClick={() => {
+                                                                    if (sidebarCollapsed) toggleSidebar();
+                                                                    else toggleMenu(item.key);
+                                                                }}
+                                                            >
+                                                                <div className="flex items-center">
+                                                                    <Icon className="shrink-0 group-hover:!text-primary" />
+                                                                    {!sidebarCollapsed && (
+                                                                        <span style={{ color: '#0e1726', paddingLeft: '12px' }}>
+                                                                            {item.label}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                {!sidebarCollapsed && (
+                                                                    <div className={isMenuActive ? '' : '-rotate-90 rtl:rotate-90'}>
+                                                                        <IconCaretDown style={{ height: '16px', width: '16px' }} />
+                                                                    </div>
+                                                                )}
+                                                            </button>
+                                                            {!sidebarCollapsed && AnimateHeight && (
+                                                                <AnimateHeight duration={300} height={isMenuActive ? 'auto' : 0}>
+                                                                    <ul className="sub-menu" style={{ color: '#6b7280' }}>
+                                                                        {item.children!.map((child) => (
+                                                                            <li key={child.key}>
+                                                                                <Link
+                                                                                    href={child.href}
+                                                                                    className={isActive(child.href) ? 'active' : ''}
+                                                                                >
+                                                                                    {child.label}
+                                                                                </Link>
+                                                                            </li>
+                                                                        ))}
+                                                                    </ul>
+                                                                </AnimateHeight>
+                                                            )}
+                                                        </li>
+                                                    );
+                                                })}
+                                            </div>
+                                        ))
+                                    )}
+                                </ul>
+                            </PerfectScrollbar>
+                        ) : null}
+                    </div>
+
+                    {/* Search at bottom */}
+                    <div
+                        className="sticky bottom-0 left-0 right-0 z-20 flex items-center gap-2 px-4 py-3"
+                        style={{ backgroundColor: '#ffffff', borderTop: '1px solid #e5e7eb' }}
+                    >
+                        {sidebarCollapsed ? (
+                            <span className="mx-auto" style={{ color: '#9ca3af' }}>
+                                <IconSearch style={{ height: '20px', width: '20px' }} />
+                            </span>
+                        ) : (
+                            <>
+                                <IconSearch style={{ height: '20px', width: '20px', color: '#9ca3af' }} />
+                                <div className="relative w-full">
+                                    <input
+                                        type="text"
+                                        className="w-full rounded py-2 pl-3 pr-8 text-sm focus:outline-none"
+                                        style={{ border: '1px solid #d1d5db', backgroundColor: '#f9fafb', color: '#0e1726' }}
+                                        placeholder="Search menu..."
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
+                                    {search && (
+                                        <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2" style={{ color: '#9ca3af' }} onClick={() => setSearch('')}>
+                                            <IconX size={16} />
+                                        </button>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </nav>
+        </div>
+    );
+}
