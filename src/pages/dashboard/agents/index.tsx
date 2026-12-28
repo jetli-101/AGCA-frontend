@@ -161,3 +161,113 @@ export default function AgentsPage() {
         setSelectedAgent(null);
     };
 
+    const handleToggle = async (a: AgentInstance) => {
+        try {
+            await dispatch(toggleAgentStatus(a.id)).unwrap();
+            toast.success(`Agent status toggled`);
+            dispatch(fetchAgentStats());
+        } catch {
+            toast.error('Failed to toggle agent');
+        }
+    };
+
+    const handleDisable = async (a: AgentInstance) => {
+        try {
+            await dispatch(disableAgent(a.id)).unwrap();
+            toast.success('Agent disabled');
+            dispatch(fetchAgentStats());
+        } catch {
+            toast.error('Failed to disable agent');
+        }
+    };
+
+    const columns: Column[] = [
+        {
+            accessor: 'name', title: 'Agent',
+            render: (row: AgentInstance) => (
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200">
+                        <IconRobot size={14} className="text-gray-400" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-gray-800">{row.name}</p>
+                        <p className="text-xs text-gray-400">{row.agent_type_name}</p>
+                    </div>
+                </div>
+            ),
+        },
+        {
+            accessor: 'status', title: 'Status',
+            render: (row: AgentInstance) => (
+                <div className="flex items-center gap-1.5">
+                    <span className={`h-2 w-2 rounded-full ${row.status === 'running' ? 'bg-green-500 animate-pulse' : row.status === 'error' ? 'bg-red-500' : row.status === 'paused' ? 'bg-yellow-500' : 'bg-gray-300'}`} />
+                    <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[row.status] || 'text-gray-500'}`}>
+                        {row.status}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            accessor: 'total_tasks', title: 'Tasks',
+            render: (row: AgentInstance) => (
+                <div>
+                    <p className="text-sm font-medium text-gray-700">{row.total_tasks.toLocaleString()}</p>
+                    <p className="text-xs text-gray-400">{row.successful_tasks} OK / {row.failed_tasks} failed</p>
+                </div>
+            ),
+        },
+        {
+            accessor: 'success_rate', title: 'Success Rate',
+            render: (row: AgentInstance) => (
+                <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-12 overflow-hidden rounded-full bg-gray-100">
+                        <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                                width: `${Math.min(row.success_rate, 100)}%`,
+                                backgroundColor: row.success_rate >= 90 ? '#16a34a' : row.success_rate >= 70 ? '#f59e0b' : '#ef4444',
+                            }}
+                        />
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">{row.success_rate}%</span>
+                </div>
+            ),
+        },
+        {
+            accessor: 'avg_response_time', title: 'Avg Response',
+            render: (row: AgentInstance) => (
+                <span className="text-sm text-gray-600">{row.avg_response_time}s</span>
+            ),
+        },
+        {
+            accessor: 'last_run_at', title: 'Last Run',
+            render: (row: AgentInstance) => (
+                <span className="text-xs text-gray-500">
+                    {row.last_run_at ? new Date(row.last_run_at).toLocaleString() : '—'}
+                </span>
+            ),
+        },
+    ];
+
+    const actions = (row: AgentInstance) => (
+        <>
+            <button onClick={() => openView(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEye size={16} /> View
+            </button>
+            <button onClick={() => openEdit(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEdit size={16} /> Edit
+            </button>
+            <button onClick={() => handleToggle(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-gray-50">
+                {row.status === 'running' ? <><IconPlayerPause size={16} /> Pause</> : <><IconPlayerPlay size={16} /> Start</>}
+            </button>
+            {row.status !== 'disabled' && (
+                <button onClick={() => handleDisable(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-orange-600 hover:bg-gray-50">
+                    <IconBan size={16} /> Disable
+                </button>
+            )}
+            <button onClick={() => { setSelectedAgent(row); setConfirmOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-50">
+                <IconTrash size={16} /> Delete
+            </button>
+        </>
+    );
+
