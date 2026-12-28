@@ -86,3 +86,95 @@ export const fetchUserById = createAsyncThunk('users/fetchById', async (id: stri
     }
 });
 
+export const createUser = createAsyncThunk(
+    'users/create',
+    async (data: { email: string; username: string; first_name: string; last_name: string; phone?: string; password: string; role_ids?: string[]; is_active?: boolean }, { rejectWithValue }) => {
+        try {
+            const response = await api.post(API_URLS.users, data);
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data || 'Failed to create user');
+        }
+    }
+);
+
+export const updateUser = createAsyncThunk(
+    'users/update',
+    async ({ id, data }: { id: string; data: any }, { rejectWithValue }) => {
+        try {
+            const response = await api.patch(API_URLS.userDetail(id), data);
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data || 'Failed to update user');
+        }
+    }
+);
+
+export const deactivateUser = createAsyncThunk('users/deactivate', async (id: string, { rejectWithValue }) => {
+    try {
+        const response = await api.post(API_URLS.userDeactivate(id));
+        return { id, ...response.data };
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data?.detail || 'Failed to deactivate user');
+    }
+});
+
+export const activateUser = createAsyncThunk('users/activate', async (id: string, { rejectWithValue }) => {
+    try {
+        const response = await api.post(API_URLS.userActivate(id));
+        return { id, ...response.data };
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data?.detail || 'Failed to activate user');
+    }
+});
+
+export const resetUserPassword = createAsyncThunk(
+    'users/resetPassword',
+    async ({ id, new_password }: { id: string; new_password: string }, { rejectWithValue }) => {
+        try {
+            const response = await api.post(API_URLS.userResetPassword(id), { new_password });
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.detail || 'Failed to reset password');
+        }
+    }
+);
+
+const userSlice = createSlice({
+    name: 'users',
+    initialState,
+    reducers: {
+        clearUserError(state) {
+            state.error = null;
+        },
+        clearCurrentUser(state) {
+            state.currentUser = null;
+        },
+    },
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchUserStats.pending, (state) => { state.statsLoading = true; })
+            .addCase(fetchUserStats.fulfilled, (state, action) => { state.statsLoading = false; state.stats = action.payload; })
+            .addCase(fetchUserStats.rejected, (state) => { state.statsLoading = false; })
+            .addCase(fetchAllUsers.pending, (state) => { state.loading = true; state.error = null; })
+            .addCase(fetchAllUsers.fulfilled, (state, action) => { state.loading = false; state.users = action.payload; })
+            .addCase(fetchAllUsers.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+            .addCase(fetchUserById.fulfilled, (state, action) => { state.currentUser = action.payload; })
+            .addCase(createUser.fulfilled, (state, action) => { state.users.unshift(action.payload); })
+            .addCase(updateUser.fulfilled, (state, action) => {
+                const idx = state.users.findIndex((u) => u.id === action.payload.id);
+                if (idx !== -1) state.users[idx] = action.payload;
+            })
+            .addCase(deactivateUser.fulfilled, (state, action) => {
+                const user = state.users.find((u) => u.id === action.payload.id);
+                if (user) user.is_active = false;
+            })
+            .addCase(activateUser.fulfilled, (state, action) => {
+                const user = state.users.find((u) => u.id === action.payload.id);
+                if (user) user.is_active = true;
+            });
+    },
+});
+
+export const { clearUserError, clearCurrentUser } = userSlice.actions;
+export default userSlice.reducer;
