@@ -373,3 +373,122 @@ export default function AuditLogsPage() {
                 </div>
             )}
 
+            {/* User Activity Tab */}
+            {activeTab === 'users' && (
+                <div className="space-y-5">
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-4 text-sm font-semibold text-gray-800">Most Active Users</h3>
+                        <div className="divide-y divide-gray-100">
+                            {(stats?.top_users || []).map((user, idx) => (
+                                <div key={user.user_email} className="flex items-center justify-between py-3">
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-xs font-medium text-gray-500">
+                                            {idx + 1}
+                                        </span>
+                                        <div>
+                                            <p className="text-sm font-medium text-gray-800">{user.user_name}</p>
+                                            <p className="text-xs text-gray-400">{user.user_email}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100">
+                                            <div
+                                                className="h-full rounded-full bg-gray-300 transition-all"
+                                                style={{
+                                                    width: `${stats?.top_users?.[0]?.count ? Math.round((user.count / stats.top_users[0].count) * 100) : 0}%`,
+                                                }}
+                                            />
+                                        </div>
+                                        <span className="text-sm font-semibold text-gray-700">{user.count} events</span>
+                                    </div>
+                                </div>
+                            ))}
+                            {(!stats?.top_users || stats.top_users.length === 0) && (
+                                <p className="py-4 text-center text-sm text-gray-400">No user activity recorded yet</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Per-entity breakdown */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-4 text-sm font-semibold text-gray-800">Entity Activity</h3>
+                        <div className="divide-y divide-gray-100">
+                            {(stats?.by_entity || []).map((entity) => {
+                                const pct = stats && stats.total > 0 ? Math.round((entity.count / stats.total) * 100) : 0;
+                                return (
+                                    <div key={entity.entity_name} className="flex items-center justify-between py-3">
+                                        <div className="flex items-center gap-2.5">
+                                            <IconDatabase size={16} className="text-gray-400" />
+                                            <span className="text-sm font-medium text-gray-700">{entity.entity_name}</span>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-100">
+                                                <div className="h-full rounded-full bg-gray-300 transition-all" style={{ width: `${pct}%` }} />
+                                            </div>
+                                            <span className="w-10 text-right text-sm font-semibold text-gray-700">{entity.count}</span>
+                                            <span className="w-10 text-right text-xs text-gray-400">{pct}%</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                            {(!stats?.by_entity || stats.by_entity.length === 0) && (
+                                <p className="py-4 text-center text-sm text-gray-400">No entity activity yet</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Detail Modal */}
+            <Modal isOpen={viewOpen} onClose={() => { setViewOpen(false); setSelectedLog(null); }} title="Audit Log Details" maxWidth="40rem">
+                {selectedLog && (
+                    <div className="space-y-5">
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                            <DetailField label="User" value={selectedLog.user_name} sub={selectedLog.user_email} />
+                            <DetailField
+                                label="Action"
+                                value={formatActionLabel(selectedLog.action_type)}
+                                valueClass={ACTION_ICONS[selectedLog.action_type] || 'text-gray-700'}
+                            />
+                            <DetailField label="Entity" value={selectedLog.entity_name} />
+                            <DetailField label="Entity ID" value={selectedLog.entity_id || '—'} mono />
+                            <DetailField label="IP Address" value={selectedLog.ip_address || '—'} mono />
+                            <DetailField label="Date" value={formatDate(selectedLog.created_at)} />
+                        </div>
+
+                        <div>
+                            <p className="mb-1 text-xs font-medium text-gray-400">Description</p>
+                            <p className="text-sm text-gray-700">{selectedLog.description || 'No description'}</p>
+                        </div>
+
+                        {selectedLog.user_agent && (
+                            <div>
+                                <p className="mb-1 text-xs font-medium text-gray-400">User Agent</p>
+                                <p className="break-all text-xs text-gray-500">{selectedLog.user_agent}</p>
+                            </div>
+                        )}
+
+                        {selectedLog.old_values && (
+                            <div>
+                                <p className="mb-1 text-xs font-medium text-gray-400">Previous Values</p>
+                                <pre className="overflow-auto rounded-lg border border-gray-100 p-3 text-xs text-gray-600">
+                                    {JSON.stringify(selectedLog.old_values, null, 2)}
+                                </pre>
+                            </div>
+                        )}
+
+                        {selectedLog.new_values && (
+                            <div>
+                                <p className="mb-1 text-xs font-medium text-gray-400">New Values</p>
+                                <pre className="overflow-auto rounded-lg border border-gray-100 p-3 text-xs text-gray-600">
+                                    {JSON.stringify(selectedLog.new_values, null, 2)}
+                                </pre>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+        </div>
+    );
+}
+
