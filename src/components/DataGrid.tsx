@@ -323,3 +323,66 @@ export default function DataGrid<T extends Record<string, any>>({
                 </table>
             </div>
 
+            {/* Action Dropdown (fixed position, outside overflow container) */}
+            {openAction !== null && dropdownPos && actions && (
+                <>
+                    <div className="fixed inset-0 z-40" onClick={closeActionMenu} />
+                    <div
+                        className="fixed z-50 min-w-[140px] rounded-lg py-1 shadow-lg"
+                        style={{ top: dropdownPos.top, left: dropdownPos.left, backgroundColor: '#ffffff', border: '1px solid #e5e7eb' }}
+                    >
+                        {paged.map((row, idx) => {
+                            const rowKey = String(getNestedValue(row, idAccessor) ?? idx);
+                            if (rowKey !== openAction) return null;
+                            return <React.Fragment key={rowKey}>{actions(row)}</React.Fragment>;
+                        })}
+                    </div>
+                </>
+            )}
+
+            {/* Pagination */}
+            {paginate && totalPages > 1 && (
+                <div className="flex items-center justify-between px-5 py-3" style={{ borderTop: '1px solid #e5e7eb' }}>
+                    <span className="text-xs" style={{ color: '#9ca3af' }}>
+                        Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, sorted.length)} of {sorted.length}
+                    </span>
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                            className="flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:opacity-40"
+                            style={{ color: '#374151' }}
+                        >
+                            <IconChevronLeft className="h-4 w-4" />
+                        </button>
+                        {getPageNumbers().map((page, i) =>
+                            page === '...' ? (
+                                <span key={`e${i}`} className="px-1 text-xs" style={{ color: '#9ca3af' }}>...</span>
+                            ) : (
+                                <button
+                                    key={page}
+                                    onClick={() => setCurrentPage(page as number)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium transition-colors"
+                                    style={{
+                                        backgroundColor: currentPage === page ? '#ea580c' : 'transparent',
+                                        color: currentPage === page ? '#ffffff' : '#374151',
+                                    }}
+                                >
+                                    {page}
+                                </button>
+                            )
+                        )}
+                        <button
+                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                            disabled={currentPage === totalPages}
+                            className="flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:opacity-40"
+                            style={{ color: '#374151' }}
+                        >
+                            <IconChevronRight className="h-4 w-4" />
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
