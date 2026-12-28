@@ -230,3 +230,171 @@ export default function UserTracker() {
                         </div>
                     </div>
 
+                    {/* Quick Health Summary */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-4 text-sm font-semibold text-gray-800">System Health</h3>
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <HealthItem
+                                label="Role Coverage"
+                                value={stats.total > 0 ? Math.round((stats.users_with_roles / stats.total) * 100) : 0}
+                                detail={`${stats.users_with_roles} of ${stats.total} users have roles`}
+                                status={stats.users_without_roles === 0 ? 'good' : stats.users_without_roles <= 2 ? 'warning' : 'critical'}
+                            />
+                            <HealthItem
+                                label="Activity Rate"
+                                value={activePercent}
+                                detail={`${stats.active} active, ${stats.inactive} inactive`}
+                                status={activePercent >= 90 ? 'good' : activePercent >= 70 ? 'warning' : 'critical'}
+                            />
+                            <HealthItem
+                                label="Login Adoption"
+                                value={stats.total > 0 ? Math.round(((stats.total - stats.never_logged_in) / stats.total) * 100) : 0}
+                                detail={`${stats.never_logged_in} users never logged in`}
+                                status={stats.never_logged_in === 0 ? 'good' : stats.never_logged_in <= 2 ? 'warning' : 'critical'}
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Activity Tab */}
+            {activeTab === 'activity' && (
+                <div className="space-y-5">
+                    {/* Login Trend Chart */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <div className="mb-1 flex items-center gap-2">
+                            <IconLogin size={18} className="text-gray-400" />
+                            <h3 className="text-sm font-semibold text-gray-800">Login Activity (Last 30 Days)</h3>
+                        </div>
+                        <p className="mb-4 text-xs text-gray-400">{stats.logins_this_week} logins this week</p>
+                        {stats.login_by_day.length > 0 ? (
+                            <div className="h-[260px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={stats.login_by_day} margin={{ left: 0, right: 10 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                        <XAxis
+                                            dataKey="day"
+                                            tick={{ fill: '#666', fontSize: 12 }}
+                                            tickFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                        />
+                                        <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                        <Tooltip
+                                            contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                            labelFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                                            formatter={(value: any) => [value, 'Logins']}
+                                        />
+                                        <Area type="monotone" dataKey="count" stroke={SERIES_ORANGE} fill={SERIES_ORANGE} fillOpacity={0.1} strokeWidth={2} name="Logins" />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        ) : (
+                            <div className="flex h-[260px] items-center justify-center text-sm text-gray-400">No login data yet</div>
+                        )}
+                    </div>
+
+                    {/* Recent Logins Table */}
+                    <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+                        <DataGrid
+                            columns={loginColumns}
+                            data={stats.recent_logins}
+                            title="Recent Login Activity"
+                            searchable={false}
+                            rowsPerPage={10}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Security Tab */}
+            {activeTab === 'security' && (
+                <div className="space-y-5">
+                    {/* Security Summary Cards */}
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <SecurityCard
+                            icon={IconShieldOff}
+                            title="Users Without Roles"
+                            count={stats.users_without_roles}
+                            status={stats.users_without_roles === 0 ? 'good' : 'warning'}
+                            description="Users with no assigned role cannot access restricted modules."
+                        />
+                        <SecurityCard
+                            icon={IconUserOff}
+                            title="Inactive Accounts"
+                            count={stats.inactive}
+                            status={stats.inactive === 0 ? 'good' : 'warning'}
+                            description="Deactivated user accounts in the system."
+                        />
+                        <SecurityCard
+                            icon={IconAlertTriangle}
+                            title="Never Logged In"
+                            count={stats.never_logged_in}
+                            status={stats.never_logged_in === 0 ? 'good' : 'critical'}
+                            description="Created accounts that have never been used."
+                        />
+                    </div>
+
+                    {/* Users Without Roles */}
+                    {stats.no_role_users.length > 0 && (
+                        <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+                            <DataGrid
+                                columns={securityUserColumns}
+                                data={stats.no_role_users}
+                                title="Users Without Roles"
+                                searchable={false}
+                                rowsPerPage={10}
+                            />
+                        </div>
+                    )}
+
+                    {/* Never Logged In Users */}
+                    {stats.never_logged_users.length > 0 && (
+                        <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+                            <DataGrid
+                                columns={securityUserColumns}
+                                data={stats.never_logged_users}
+                                title="Users Who Never Logged In"
+                                searchable={false}
+                                rowsPerPage={10}
+                            />
+                        </div>
+                    )}
+
+                    {/* Inactive Users */}
+                    {stats.inactive_users.length > 0 && (
+                        <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+                            <DataGrid
+                                columns={[
+                                    { accessor: 'email', title: 'Email', render: (row: any) => (
+                                        <span className="text-sm font-medium text-gray-900">{row.email}</span>
+                                    )},
+                                    { accessor: 'name', title: 'Name', render: (row: any) => (
+                                        <span className="text-sm text-gray-600">
+                                            {`${row.first_name || ''} ${row.last_name || ''}`.trim() || '—'}
+                                        </span>
+                                    )},
+                                    { accessor: 'date_joined', title: 'Joined', render: (row: any) => (
+                                        <span className="text-sm text-gray-500">{new Date(row.date_joined).toLocaleDateString()}</span>
+                                    )},
+                                ]}
+                                data={stats.inactive_users}
+                                title="Inactive User Accounts"
+                                searchable={false}
+                                rowsPerPage={10}
+                            />
+                        </div>
+                    )}
+
+                    {/* All clear message */}
+                    {stats.no_role_users.length === 0 && stats.never_logged_users.length === 0 && stats.inactive_users.length === 0 && (
+                        <div className="rounded-xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+                            <IconLock size={36} className="mx-auto mb-3 text-green-500" />
+                            <h3 className="text-base font-semibold text-gray-800">All Clear</h3>
+                            <p className="mt-1 text-sm text-gray-500">No security concerns detected. All users have roles and have logged in.</p>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
