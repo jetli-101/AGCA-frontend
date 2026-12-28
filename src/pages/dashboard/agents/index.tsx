@@ -271,3 +271,94 @@ export default function AgentsPage() {
         </>
     );
 
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">AI Agents</h1>
+                    <p className="mt-1 text-sm text-gray-500">Monitor and manage autonomous AI agents.</p>
+                </div>
+                <div className="flex gap-2">
+                    <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                        Add Agent
+                    </DefaultButton>
+                </div>
+            </div>
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Total Agents" value={analytics.total} icon={IconRobot} color="text-blue-600" />
+                <StatCard label="Running" value={analytics.active} icon={IconActivity} color="text-green-600" />
+                <StatCard label="Total Tasks" value={analytics.tasks.toLocaleString()} icon={IconCheck} color="text-purple-600" />
+                <StatCard label="Success Rate" value={`${analytics.successRate}%`} icon={IconAlertTriangle} color="text-orange-600" />
+            </div>
+
+            {/* Agent Table */}
+            <div className="flex items-center gap-2 mb-2">
+                <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                    Add Agent
+                </DefaultButton>
+            </div>
+
+            <DataGrid
+                columns={columns}
+                data={agentList}
+                title="All Agents"
+                loading={loading}
+                onRefresh={() => { dispatch(fetchAgents()); dispatch(fetchAgentStats()); }}
+                actions={actions}
+                idAccessor="id"
+            />
+
+            {/* Create/Edit Modal */}
+            <Modal isOpen={formOpen} onClose={() => { setFormOpen(false); resetForm(); }} title={editMode ? 'Edit Agent' : 'Create Agent'} maxWidth="36rem">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <TextInput label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Agent name" required />
+                    <SelectInput
+                        label="Agent Type"
+                        options={agentTypes}
+                        value={agentTypes.find((o) => o.value === form.agent_type) || null}
+                        onChange={(opt: any) => setForm({ ...form, agent_type: opt?.value || '' })}
+                        placeholder="Select type..."
+                    />
+                    <SelectInput
+                        label="Status"
+                        options={STATUS_OPTIONS}
+                        value={STATUS_OPTIONS.find((o) => o.value === form.status) || null}
+                        onChange={(opt: any) => setForm({ ...form, status: opt?.value || 'idle' })}
+                    />
+                    <TextAreaInput label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What this agent does..." />
+
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton variant="primary" type="submit" disabled={submitting}>
+                            {submitting ? 'Saving...' : editMode ? 'Update Agent' : 'Create Agent'}
+                        </DefaultButton>
+                        <CancelButton onClick={() => { setFormOpen(false); resetForm(); }}>Cancel</CancelButton>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* View Modal */}
+            <Modal isOpen={viewOpen} onClose={() => setViewOpen(false)} title="Agent Details" maxWidth="48rem">
+                {(agent || selectedAgent) && (() => {
+                    const a = agent || selectedAgent!;
+                    return (
+                        <div className="space-y-5">
+                            {/* Header */}
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gray-200">
+                                    <IconRobot size={24} className="text-gray-400" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-gray-900">{a.name}</h3>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className={`h-2 w-2 rounded-full ${a.status === 'running' ? 'bg-green-500' : a.status === 'error' ? 'bg-red-500' : 'bg-gray-300'}`} />
+                                        <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[a.status]}`}>{a.status}</span>
+                                        <span className="text-gray-300">|</span>
+                                        <span className="text-xs text-gray-500">{a.agent_type_name}</span>
+                                    </div>
+                                </div>
+                            </div>
+
