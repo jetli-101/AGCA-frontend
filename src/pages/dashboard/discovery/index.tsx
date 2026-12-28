@@ -71,3 +71,80 @@ const emptyForm = {
     contact_name: '', contact_email: '', contact_role: '',
 };
 
+export default function DiscoveryPage() {
+    const dispatch = useDispatch<AppDispatch>();
+    const { businesses, business, stats, loading } = useSelector((state: RootState) => state.discovery);
+
+    const [formOpen, setFormOpen] = useState(false);
+    const [viewOpen, setViewOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selected, setSelected] = useState<DiscoveredBusiness | null>(null);
+    const [form, setForm] = useState(emptyForm);
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        dispatch(fetchDiscoveries());
+        dispatch(fetchDiscoveryStats());
+    }, [dispatch]);
+
+    const list = useMemo(() => (Array.isArray(businesses) ? businesses : []), [businesses]);
+
+    const analytics = useMemo(() => ({
+        total: stats?.total ?? list.length,
+        qualified: stats?.qualified ?? 0,
+        signals: stats?.total_signals ?? 0,
+        avgScore: stats?.avg_opportunity_score ?? 0,
+    }), [stats, list]);
+
+    const resetForm = () => setForm(emptyForm);
+
+    const openCreate = () => { resetForm(); setFormOpen(true); };
+
+    const openView = (b: DiscoveredBusiness) => {
+        setSelected(b);
+        dispatch(fetchDiscoveryById(b.id));
+        setViewOpen(true);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSubmitting(true);
+        try {
+            await dispatch(createDiscovery(form)).unwrap();
+            toast.success('Business added');
+            setFormOpen(false);
+            resetForm();
+            dispatch(fetchDiscoveries());
+            dispatch(fetchDiscoveryStats());
+        } catch (err: any) {
+            const msg = typeof err === 'object' ? Object.values(err).flat().join(', ') : String(err);
+            toast.error(msg || 'Failed');
+        }
+        setSubmitting(false);
+    };
+
+    const handleDelete = async () => {
+        if (!selected) return;
+        try {
+            await dispatch(deleteDiscovery(selected.id)).unwrap();
+            toast.success('Deleted');
+            dispatch(fetchDiscoveryStats());
+        } catch { toast.error('Failed to delete'); }
+        setConfirmOpen(false);
+        setSelected(null);
+    };
+
+    const scoreColor = (score: number) => {
+        if (score >= 80) return '#16a34a';
+        if (score >= 60) return '#f59e0b';
+        if (score >= 40) return '#3b82f6';
+        return '#6b7280';
+    };
+
+    const scoreLabel = (score: number) => {
+        if (score >= 80) return 'HOT';
+        if (score >= 60) return 'HIGH';
+        if (score >= 40) return 'MOD';
+        return 'LOW';
+    };
+
