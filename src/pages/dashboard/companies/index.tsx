@@ -128,3 +128,95 @@ export default function CompaniesPage() {
         setSubmitting(false);
     };
 
+    const handleDelete = async () => {
+        if (!selectedCompany) return;
+        try {
+            await dispatch(deleteCompany(selectedCompany.id)).unwrap();
+            toast.success('Company deleted');
+            dispatch(fetchCompanyStats());
+        } catch {
+            toast.error('Failed to delete company');
+        }
+        setConfirmOpen(false);
+        setSelectedCompany(null);
+    };
+
+    const formatCurrency = (value: number | null) => {
+        if (!value) return '—';
+        if (value >= 1000000000) return `$${(value / 1000000000).toFixed(1)}B`;
+        if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
+        if (value >= 1000) return `$${(value / 1000).toFixed(0)}K`;
+        return `$${value}`;
+    };
+
+    const columns: Column[] = [
+        {
+            accessor: 'name', title: 'Company',
+            render: (row: Company) => (
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200">
+                        <IconBuilding className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-gray-800">{row.name}</p>
+                        {row.website && <p className="text-xs text-gray-400">{row.website.replace(/^https?:\/\//, '')}</p>}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            accessor: 'industry', title: 'Industry',
+            render: (row: Company) => <span className="text-sm text-gray-600">{row.industry || '—'}</span>,
+        },
+        {
+            accessor: 'size', title: 'Size',
+            render: (row: Company) => <span className="text-sm text-gray-600">{row.size || '—'}</span>,
+        },
+        {
+            accessor: 'country', title: 'Location',
+            render: (row: Company) => (
+                <span className="text-xs text-gray-500">
+                    {[row.city, row.country].filter(Boolean).join(', ') || '—'}
+                </span>
+            ),
+        },
+        {
+            accessor: 'lead_count', title: 'Leads',
+            render: (row: Company) => <span className="text-sm font-medium text-gray-700">{row.lead_count}</span>,
+        },
+        {
+            accessor: 'total_value', title: 'Pipeline',
+            render: (row: Company) => (
+                <span className="text-sm font-medium text-gray-700">{formatCurrency(row.total_value)}</span>
+            ),
+        },
+        {
+            accessor: 'annual_revenue', title: 'Revenue',
+            render: (row: Company) => (
+                <span className="text-sm text-gray-600">{formatCurrency(row.annual_revenue)}</span>
+            ),
+        },
+        {
+            accessor: 'is_client', title: 'Type',
+            render: (row: Company) => (
+                <span className={`text-xs font-semibold uppercase ${row.is_client ? 'text-green-600' : 'text-blue-600'}`}>
+                    {row.is_client ? 'Client' : 'Prospect'}
+                </span>
+            ),
+        },
+    ];
+
+    const actions = (row: Company) => (
+        <>
+            <button onClick={() => openView(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEye size={16} /> View
+            </button>
+            <button onClick={() => openEdit(row)} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                <IconEdit size={16} /> Edit
+            </button>
+            <button onClick={() => { setSelectedCompany(row); setConfirmOpen(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-50">
+                <IconTrash size={16} /> Delete
+            </button>
+        </>
+    );
+
