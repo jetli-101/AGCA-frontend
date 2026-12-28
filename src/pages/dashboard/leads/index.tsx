@@ -474,3 +474,139 @@ export default function LeadsPage() {
                     </div>
                     <TextAreaInput label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Internal notes..." />
 
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton type="submit" variant="primary" disabled={submitting}>
+                            {submitting ? 'Saving...' : editMode ? 'Update Lead' : 'Create Lead'}
+                        </DefaultButton>
+                        <CancelButton onClick={() => { setFormOpen(false); resetForm(); }}>Cancel</CancelButton>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* View Modal */}
+            <Modal isOpen={viewOpen} onClose={() => { setViewOpen(false); setSelectedLead(null); }} title="Lead Details" maxWidth="44rem">
+                {selectedLead && (
+                    <div className="space-y-5">
+                        <div className="flex items-center gap-4">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gray-200">
+                                <span className="text-lg font-bold text-gray-500">
+                                    {selectedLead.first_name?.[0]}{selectedLead.last_name?.[0]}
+                                </span>
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-bold text-gray-900">{selectedLead.full_name}</h2>
+                                <p className="text-sm text-gray-500">{selectedLead.job_title} {selectedLead.company_name ? `at ${selectedLead.company_name}` : ''}</p>
+                            </div>
+                            <div className="ml-auto flex items-center gap-3">
+                                <span className={`text-xs font-semibold uppercase ${STATUS_COLORS[selectedLead.status]}`}>
+                                    {selectedLead.status}
+                                </span>
+                                <span className={`text-xs font-semibold uppercase ${PRIORITY_COLORS[selectedLead.priority]}`}>
+                                    {selectedLead.priority}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                            <DetailField label="Email" value={selectedLead.email} icon={IconMail} />
+                            <DetailField label="Phone" value={selectedLead.phone || '—'} />
+                            <DetailField label="Company" value={selectedLead.company_name || '—'} icon={IconBuilding} />
+                            <DetailField label="Industry" value={selectedLead.industry || '—'} icon={IconBriefcase} />
+                            <DetailField label="Location" value={[selectedLead.city, selectedLead.country].filter(Boolean).join(', ') || '—'} icon={IconWorld} />
+                            <DetailField label="Company Size" value={selectedLead.company_size || '—'} />
+                            <DetailField label="Score" value={String(selectedLead.score)} />
+                            <DetailField label="Source" value={selectedLead.source_name || '—'} />
+                            <DetailField label="Estimated Value" value={formatCurrency(selectedLead.estimated_value)} icon={IconCurrencyDollar} />
+                            <DetailField label="Assigned To" value={selectedLead.assigned_to_name || 'Unassigned'} />
+                        </div>
+
+                        {selectedLead.tags && selectedLead.tags.length > 0 && (
+                            <div>
+                                <p className="text-xs font-medium text-gray-400 mb-1.5">Tags</p>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {selectedLead.tags.map((tag) => (
+                                        <span key={tag.id} className="text-xs font-medium text-orange-600">{tag.name}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {selectedLead.notes && (
+                            <div>
+                                <p className="text-xs font-medium text-gray-400 mb-1">Notes</p>
+                                <p className="text-sm text-gray-700">{selectedLead.notes}</p>
+                            </div>
+                        )}
+
+                        {selectedLead.linkedin_url && (
+                            <div>
+                                <p className="text-xs font-medium text-gray-400 mb-1">LinkedIn</p>
+                                <a href={selectedLead.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">{selectedLead.linkedin_url}</a>
+                            </div>
+                        )}
+
+                        {selectedLead.lost_reason && (
+                            <div>
+                                <p className="text-xs font-medium text-gray-400 mb-1">Lost Reason</p>
+                                <p className="text-sm text-red-600">{selectedLead.lost_reason}</p>
+                            </div>
+                        )}
+
+                        {selectedLead.activities && selectedLead.activities.length > 0 && (
+                            <div>
+                                <p className="text-xs font-semibold uppercase text-gray-400 mb-2">Recent Activity</p>
+                                <div className="divide-y divide-gray-100">
+                                    {selectedLead.activities.map((act: any) => (
+                                        <div key={act.id} className="flex items-start gap-3 py-2.5">
+                                            <div className="mt-0.5 h-2 w-2 rounded-full bg-gray-300" />
+                                            <div>
+                                                <p className="text-sm font-medium text-gray-700">{act.title}</p>
+                                                {act.description && <p className="text-xs text-gray-400">{act.description}</p>}
+                                                <p className="text-[10px] text-gray-400">{new Date(act.created_at).toLocaleString()}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex gap-2 pt-3 border-t border-gray-100">
+                            <DefaultButton variant="primary" size="sm" onClick={() => { setViewOpen(false); openEdit(selectedLead); }}>Edit Lead</DefaultButton>
+                            {selectedLead.status !== 'converted' && selectedLead.status !== 'lost' && (
+                                <DefaultButton variant="outline" size="sm" onClick={() => { setViewOpen(false); handleConvert(selectedLead); }}>Convert</DefaultButton>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Mark Lost Modal */}
+            <Modal isOpen={lostOpen} onClose={() => { setLostOpen(false); setLostReason(''); }} title="Mark Lead as Lost" maxWidth="28rem">
+                <div className="space-y-4">
+                    <p className="text-sm text-gray-600">Why was this lead lost?</p>
+                    <TextAreaInput
+                        label="Reason"
+                        value={lostReason}
+                        onChange={(e) => setLostReason(e.target.value)}
+                        placeholder="e.g. Chose competitor, budget constraints..."
+                    />
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton variant="primary" onClick={handleMarkLost}>Confirm</DefaultButton>
+                        <CancelButton onClick={() => { setLostOpen(false); setLostReason(''); }}>Cancel</CancelButton>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* Delete Confirm */}
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Lead"
+                message={`Are you sure you want to delete ${selectedLead?.full_name}? This action cannot be undone.`}
+                destructive
+            />
+        </div>
+    );
+}
+
