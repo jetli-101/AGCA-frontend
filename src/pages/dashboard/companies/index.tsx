@@ -39,3 +39,92 @@ const emptyForm = {
     is_client: false,
 };
 
+export default function CompaniesPage() {
+    const dispatch = useDispatch<AppDispatch>();
+    const router = useRouter();
+    const { companies, stats, loading } = useSelector((state: RootState) => state.companies);
+
+    const [formOpen, setFormOpen] = useState(false);
+    const [viewOpen, setViewOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [editMode, setEditMode] = useState(false);
+    const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+    const [form, setForm] = useState(emptyForm);
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        dispatch(fetchCompanies());
+        dispatch(fetchCompanyStats());
+    }, [dispatch]);
+
+    const companyList = useMemo(() => (Array.isArray(companies) ? companies : []), [companies]);
+
+    const analytics = useMemo(() => ({
+        total: stats?.total ?? companyList.length,
+        clients: stats?.clients ?? 0,
+        prospects: stats?.prospects ?? 0,
+        totalLeads: stats?.total_leads ?? 0,
+        pipeline: stats?.total_pipeline ?? 0,
+    }), [stats, companyList]);
+
+    const resetForm = () => setForm(emptyForm);
+
+    const openCreate = () => { resetForm(); setEditMode(false); setFormOpen(true); };
+
+    const openEdit = (company: Company) => {
+        setForm({
+            name: company.name,
+            website: company.website || '',
+            industry: company.industry || '',
+            size: company.size || '',
+            description: company.description || '',
+            logo_url: company.logo_url || '',
+            linkedin_url: company.linkedin_url || '',
+            phone: company.phone || '',
+            email: company.email || '',
+            address: company.address || '',
+            city: company.city || '',
+            state: company.state || '',
+            country: company.country || '',
+            annual_revenue: company.annual_revenue ? String(company.annual_revenue) : '',
+            currency: company.currency || 'USD',
+            founded_year: company.founded_year ? String(company.founded_year) : '',
+            is_client: company.is_client,
+        });
+        setSelectedCompany(company);
+        setEditMode(true);
+        setFormOpen(true);
+    };
+
+    const openView = (company: Company) => {
+        dispatch(fetchCompanyById(company.id));
+        setSelectedCompany(company);
+        setViewOpen(true);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSubmitting(true);
+        try {
+            const payload: any = { ...form };
+            payload.annual_revenue = payload.annual_revenue ? parseFloat(payload.annual_revenue) : null;
+            payload.founded_year = payload.founded_year ? parseInt(payload.founded_year) : null;
+
+            if (editMode && selectedCompany) {
+                await dispatch(updateCompany({ id: selectedCompany.id, data: payload })).unwrap();
+                toast.success('Company updated');
+            } else {
+                await dispatch(createCompany(payload)).unwrap();
+                toast.success('Company created');
+            }
+            setFormOpen(false);
+            resetForm();
+            dispatch(fetchCompanies());
+            dispatch(fetchCompanyStats());
+        } catch (err: any) {
+            const msg = typeof err === 'object' ? Object.values(err).flat().join(', ') : String(err);
+            toast.error(msg || 'Operation failed');
+        }
+        setSubmitting(false);
+    };
+
