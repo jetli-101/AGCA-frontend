@@ -146,3 +146,103 @@ export default function PipelinePage() {
         } catch { toast.error('Failed to create deal'); }
     };
 
+    const handleUpdate = async () => {
+        if (!selected) return;
+        try {
+            await dispatch(updateDeal({ id: selected.id, data: form })).unwrap();
+            toast.success('Deal updated');
+            setEditOpen(false);
+            refreshAll();
+        } catch { toast.error('Failed to update deal'); }
+    };
+
+    const handleDelete = async () => {
+        if (!selected) return;
+        try {
+            await dispatch(deleteDeal(selected.id)).unwrap();
+            toast.success('Deal deleted');
+            setConfirmOpen(false);
+            refreshAll();
+        } catch { toast.error('Failed to delete deal'); }
+    };
+
+    const handleMoveStage = async (stageId: string) => {
+        if (!selected) return;
+        try {
+            await dispatch(moveDealStage({ id: selected.id, stageId })).unwrap();
+            toast.success('Deal moved');
+            setMoveOpen(false);
+            refreshAll();
+        } catch { toast.error('Failed to move deal'); }
+    };
+
+    const openCreate = () => {
+        setForm({ stage: stages[0]?.id || '', currency: 'USD', priority: 'medium', probability: stages[0]?.probability || 0 });
+        setCreateOpen(true);
+    };
+
+    const DealForm = ({ onSubmit, submitLabel }: { onSubmit: () => void; submitLabel: string }) => (
+        <div className="space-y-4">
+            <TextInput label="Deal Title" value={form.title || ''} onChange={(e: any) => setForm({ ...form, title: e.target.value })} required />
+            <TextAreaInput label="Description" value={form.description || ''} onChange={(e: any) => setForm({ ...form, description: e.target.value })} rows={2} />
+            <div className="grid grid-cols-2 gap-3">
+                <SelectInput
+                    label="Stage"
+                    options={stageOptions}
+                    value={stageOptions.find((o) => o.value === form.stage) || null}
+                    onChange={(val: any) => {
+                        const st = stages.find((s) => s.id === val?.value);
+                        setForm({ ...form, stage: val?.value || '', probability: st?.probability || form.probability });
+                    }}
+                />
+                <SelectInput
+                    label="Priority"
+                    options={PRIORITY_OPTIONS}
+                    value={PRIORITY_OPTIONS.find((o) => o.value === form.priority) || null}
+                    onChange={(val: any) => setForm({ ...form, priority: val?.value || 'medium' })}
+                />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+                <TextInput label="Value" type="number" value={form.value || ''} onChange={(e: any) => setForm({ ...form, value: e.target.value })} />
+                <SelectInput
+                    label="Currency"
+                    options={CURRENCY_OPTIONS}
+                    value={CURRENCY_OPTIONS.find((o) => o.value === form.currency) || null}
+                    onChange={(val: any) => setForm({ ...form, currency: val?.value || 'USD' })}
+                />
+                <TextInput label="Probability %" type="number" value={form.probability ?? ''} onChange={(e: any) => setForm({ ...form, probability: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+                <SelectInput
+                    label="Company"
+                    options={companyOptions}
+                    value={companyOptions.find((o) => o.value === form.company) || null}
+                    onChange={(val: any) => setForm({ ...form, company: val?.value || '' })}
+                    isClearable
+                />
+                <SelectInput
+                    label="Lead"
+                    options={leadOptions}
+                    value={leadOptions.find((o) => o.value === form.lead) || null}
+                    onChange={(val: any) => setForm({ ...form, lead: val?.value || '' })}
+                    isClearable
+                />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+                <SelectInput
+                    label="Owner"
+                    options={userOptions}
+                    value={userOptions.find((o) => o.value === form.owner) || null}
+                    onChange={(val: any) => setForm({ ...form, owner: val?.value || '' })}
+                    isClearable
+                />
+                <TextInput label="Expected Close" type="date" value={form.expected_close_date || ''} onChange={(e: any) => setForm({ ...form, expected_close_date: e.target.value })} />
+            </div>
+            <TextInput label="Source" value={form.source || ''} onChange={(e: any) => setForm({ ...form, source: e.target.value })} />
+            <div className="flex gap-2 pt-2 border-t border-gray-100">
+                <DefaultButton variant="primary" onClick={onSubmit}>{submitLabel}</DefaultButton>
+                <CancelButton onClick={() => { setCreateOpen(false); setEditOpen(false); }}>Cancel</CancelButton>
+            </div>
+        </div>
+    );
+
