@@ -362,3 +362,105 @@ export default function AgentsPage() {
                                 </div>
                             </div>
 
+                            {/* Tabs */}
+                            <div className="flex gap-1 border-b border-gray-100">
+                                {(['overview', 'tasks', 'logs'] as const).map((tab) => (
+                                    <button
+                                        key={tab}
+                                        onClick={() => setViewTab(tab)}
+                                        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${viewTab === tab ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                                    >
+                                        {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Overview Tab */}
+                            {viewTab === 'overview' && (
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <DetailField label="Total Tasks" value={a.total_tasks.toLocaleString()} icon={IconCheck} />
+                                        <DetailField label="Success Rate" value={`${a.success_rate}%`} icon={IconActivity} />
+                                        <DetailField label="Avg Response" value={`${a.avg_response_time}s`} icon={IconClock} />
+                                        <DetailField label="Failed Tasks" value={String(a.failed_tasks)} icon={IconAlertTriangle} />
+                                    </div>
+                                    {a.description && (
+                                        <div>
+                                            <p className="text-xs font-medium text-gray-400 mb-1">Description</p>
+                                            <p className="text-sm text-gray-700">{a.description}</p>
+                                        </div>
+                                    )}
+                                    {a.last_run_at && (
+                                        <DetailField label="Last Run" value={new Date(a.last_run_at).toLocaleString()} icon={IconClock} />
+                                    )}
+                                    <div className="flex gap-2 pt-3 border-t border-gray-100">
+                                        <DefaultButton variant="primary" size="sm" onClick={() => { setViewOpen(false); openEdit(a); }}>Edit Agent</DefaultButton>
+                                        <DefaultButton variant="outline" size="sm" onClick={() => handleToggle(a)}>
+                                            {a.status === 'running' ? 'Pause' : 'Start'}
+                                        </DefaultButton>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Tasks Tab */}
+                            {viewTab === 'tasks' && (
+                                <div className="space-y-2 max-h-80 overflow-y-auto">
+                                    {tasks.length === 0 ? (
+                                        <p className="text-sm text-gray-400 text-center py-6">No tasks found</p>
+                                    ) : (
+                                        tasks.map((task: AgentTask) => (
+                                            <div key={task.id} className="flex items-center justify-between rounded-lg border border-gray-100 p-3">
+                                                <div>
+                                                    <p className="text-sm font-medium text-gray-800">{task.title}</p>
+                                                    <div className="flex items-center gap-2 mt-0.5">
+                                                        <span className="text-xs text-gray-400">{task.task_type}</span>
+                                                        <span className="text-gray-200">|</span>
+                                                        <span className={`text-xs font-semibold uppercase ${TASK_STATUS_COLORS[task.status] || 'text-gray-500'}`}>{task.status.replace(/_/g, ' ')}</span>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    {task.duration_seconds && (
+                                                        <p className="text-xs text-gray-500">{task.duration_seconds}s</p>
+                                                    )}
+                                                    <p className="text-[10px] text-gray-400">{new Date(task.created_at).toLocaleString()}</p>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Logs Tab */}
+                            {viewTab === 'logs' && (
+                                <div className="space-y-1 max-h-80 overflow-y-auto font-mono text-xs">
+                                    {logs.length === 0 ? (
+                                        <p className="text-sm text-gray-400 text-center py-6 font-sans">No logs found</p>
+                                    ) : (
+                                        logs.map((log) => (
+                                            <div key={log.id} className="flex items-start gap-2 py-1.5 border-b border-gray-50">
+                                                <span className={`font-semibold uppercase w-14 shrink-0 ${LOG_LEVEL_COLORS[log.level] || 'text-gray-400'}`}>{log.level}</span>
+                                                <span className="text-gray-600 flex-1">{log.message}</span>
+                                                <span className="text-gray-300 shrink-0">{new Date(log.created_at).toLocaleTimeString()}</span>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })()}
+            </Modal>
+
+            {/* Delete Confirm */}
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Agent"
+                message={`Are you sure you want to delete ${selectedAgent?.name}? This action cannot be undone.`}
+                destructive
+            />
+        </div>
+    );
+}
+
