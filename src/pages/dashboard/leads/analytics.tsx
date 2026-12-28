@@ -191,3 +191,149 @@ export default function LeadAnalyticsPage() {
                 </div>
             )}
 
+            {/* Sources & Industry Tab */}
+            {activeTab === 'sources' && (
+                <div className="space-y-5">
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        {/* Source Breakdown */}
+                        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                            <h3 className="mb-1 text-sm font-semibold text-gray-800">Lead Sources</h3>
+                            <p className="mb-4 text-xs text-gray-400">Where your leads come from</p>
+                            {stats?.by_source && stats.by_source.length > 0 ? (
+                                <div className="h-[300px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart
+                                            data={stats.by_source}
+                                            layout="vertical"
+                                            margin={{ left: 10, right: 30 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                                            <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="name" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
+                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                            <Bar dataKey="count" fill={SERIES_ORANGE} radius={[0, 4, 4, 0]} maxBarSize={24} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex h-[300px] items-center justify-center text-sm text-gray-400">No data</div>
+                            )}
+                        </div>
+
+                        {/* Industry Breakdown */}
+                        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                            <h3 className="mb-1 text-sm font-semibold text-gray-800">Industry Breakdown</h3>
+                            <p className="mb-4 text-xs text-gray-400">Top industries by lead count</p>
+                            {stats?.by_industry && stats.by_industry.length > 0 ? (
+                                <div className="h-[300px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart
+                                            data={stats.by_industry}
+                                            layout="vertical"
+                                            margin={{ left: 10, right: 30 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                                            <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="industry" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
+                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                            <Bar dataKey="count" fill={SERIES_AQUA} radius={[0, 4, 4, 0]} maxBarSize={24} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex h-[300px] items-center justify-center text-sm text-gray-400">No data</div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Top Assignees */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-4 text-sm font-semibold text-gray-800">Top Assignees</h3>
+                        <div className="divide-y divide-gray-100">
+                            {(stats?.top_assignees || []).map((user, idx) => (
+                                <div key={user.email} className="flex items-center justify-between py-3">
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-xs font-medium text-gray-500">
+                                            {idx + 1}
+                                        </span>
+                                        <div>
+                                            <p className="text-sm font-medium text-gray-800">{user.name}</p>
+                                            <p className="text-xs text-gray-400">{user.email}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100">
+                                            <div
+                                                className="h-full rounded-full bg-gray-300 transition-all"
+                                                style={{ width: `${stats?.top_assignees?.[0]?.count ? Math.round((user.count / stats.top_assignees[0].count) * 100) : 0}%` }}
+                                            />
+                                        </div>
+                                        <span className="text-sm font-semibold text-gray-700">{user.count} leads</span>
+                                    </div>
+                                </div>
+                            ))}
+                            {(!stats?.top_assignees || stats.top_assignees.length === 0) && (
+                                <p className="py-4 text-center text-sm text-gray-400">No assignees yet</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Geography Tab */}
+            {activeTab === 'geography' && (
+                <div className="space-y-5">
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-1 text-sm font-semibold text-gray-800">Leads by Country</h3>
+                        <p className="mb-4 text-xs text-gray-400">Geographic distribution of leads</p>
+                        {stats?.by_country && stats.by_country.length > 0 ? (
+                            <div className="h-[350px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart
+                                        data={stats.by_country}
+                                        layout="vertical"
+                                        margin={{ left: 10, right: 30 }}
+                                    >
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                                        <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                        <YAxis type="category" dataKey="country" width={130} tick={{ fill: '#191919', fontSize: 12 }} />
+                                        <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                        <Bar dataKey="count" fill={SERIES_BLUE} radius={[0, 4, 4, 0]} maxBarSize={24} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        ) : (
+                            <div className="flex h-[350px] items-center justify-center text-sm text-gray-400">No data</div>
+                        )}
+                    </div>
+
+                    {/* Status summary list */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-4 text-sm font-semibold text-gray-800">Pipeline Summary</h3>
+                        <div className="divide-y divide-gray-100">
+                            {(stats?.by_status || []).map((item) => {
+                                const pct = stats && stats.total > 0 ? Math.round((item.count / stats.total) * 100) : 0;
+                                return (
+                                    <div key={item.status} className="flex items-center justify-between py-3">
+                                        <div className="flex items-center gap-3">
+                                            <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[item.status] || '#6b7280' }} />
+                                            <span className="text-sm font-medium text-gray-700">{formatLabel(item.status)}</span>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-100">
+                                                <div className="h-full rounded-full bg-gray-300 transition-all" style={{ width: `${pct}%` }} />
+                                            </div>
+                                            <span className="w-10 text-right text-sm font-semibold text-gray-700">{item.count}</span>
+                                            <span className="w-10 text-right text-xs text-gray-400">{pct}%</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
