@@ -246,3 +246,148 @@ export default function PipelinePage() {
         </div>
     );
 
+    return (
+        <div className="space-y-4">
+            <Breadcrumb />
+
+            <div className="flex items-center justify-between">
+                <h1 className="text-xl font-bold text-gray-900">Sales Pipeline</h1>
+                <div className="flex items-center gap-2">
+                    <button onClick={() => setView('list')} className={`rounded-lg p-2 ${view === 'list' ? 'text-orange-600' : 'text-gray-400'}`}>
+                        <IconList size={20} />
+                    </button>
+                    <button onClick={() => setView('board')} className={`rounded-lg p-2 ${view === 'board' ? 'text-orange-600' : 'text-gray-400'}`}>
+                        <IconLayoutKanban size={20} />
+                    </button>
+                    <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>New Deal</DefaultButton>
+                </div>
+            </div>
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+                <StatCard label="Total Deals" value={analytics.total} icon={IconBriefcase} color="text-blue-600" />
+                <StatCard label="Open Pipeline" value={formatCurrency(analytics.openValue)} icon={IconCurrencyDollar} color="text-orange-600" />
+                <StatCard label="Weighted Value" value={formatCurrency(analytics.weighted)} icon={IconTrendingUp} color="text-purple-600" />
+                <StatCard label="Won" value={analytics.won} icon={IconCheck} color="text-emerald-600" />
+                <StatCard label="Win Rate" value={`${analytics.winRate}%`} icon={IconTarget} color="text-cyan-600" />
+            </div>
+
+            {view === 'list' ? (
+                <DataGrid
+                    title="Deals"
+                    columns={columns}
+                    data={deals}
+                    searchable
+                    sortable
+                    paginate
+                    rowsPerPage={15}
+                    exportable
+                    printable
+                    actions={actions}
+                    loading={loading}
+                    onRefresh={refreshAll}
+                    onRowClick={(row: Deal) => { setSelected(row); setViewOpen(true); }}
+                    emptyMessage="No deals found"
+                />
+            ) : (
+                <BoardView
+                    board={board}
+                    loading={boardLoading}
+                    onDealClick={(deal: Deal) => { setSelected(deal); setViewOpen(true); }}
+                />
+            )}
+
+            {/* Create Modal */}
+            <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title="Create Deal" maxWidth="600px">
+                <DealForm onSubmit={handleCreate} submitLabel="Create Deal" />
+            </Modal>
+
+            {/* Edit Modal */}
+            <Modal isOpen={editOpen} onClose={() => setEditOpen(false)} title="Edit Deal" maxWidth="600px">
+                <DealForm onSubmit={handleUpdate} submitLabel="Save Changes" />
+            </Modal>
+
+            {/* View Modal */}
+            <Modal isOpen={viewOpen} onClose={() => setViewOpen(false)} title="Deal Details" maxWidth="700px" showClose>
+                {selected && (
+                    <div className="space-y-4">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <h3 className="text-lg font-bold text-gray-900">{selected.title}</h3>
+                                {selected.description && <p className="mt-1 text-sm text-gray-500">{selected.description}</p>}
+                            </div>
+                            <span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ color: selected.stage_color }}>
+                                {selected.stage_name}
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                            <DetailField label="Value" value={`${selected.currency} ${Number(selected.value).toLocaleString()}`} />
+                            <DetailField label="Weighted Value" value={`${selected.currency} ${Number(selected.weighted_value).toLocaleString()}`} />
+                            <DetailField label="Probability" value={`${selected.probability}%`} />
+                            <DetailField label="Priority" value={selected.priority} />
+                            <DetailField label="Owner" value={selected.owner_name || 'Unassigned'} />
+                            <DetailField label="Company" value={selected.company_name || '-'} />
+                            <DetailField label="Lead" value={selected.lead_name || '-'} />
+                            <DetailField label="Source" value={selected.source || '-'} />
+                            <DetailField label="Expected Close" value={selected.expected_close_date ? new Date(selected.expected_close_date).toLocaleDateString() : '-'} />
+                            {selected.actual_close_date && <DetailField label="Closed On" value={new Date(selected.actual_close_date).toLocaleDateString()} />}
+                            {selected.lost_reason && <DetailField label="Lost Reason" value={selected.lost_reason} />}
+                            <DetailField label="Created" value={new Date(selected.created_at).toLocaleDateString()} />
+                        </div>
+
+                        {selected.activities && selected.activities.length > 0 && (
+                            <div>
+                                <h4 className="mb-2 text-sm font-semibold text-gray-700">Recent Activity</h4>
+                                <div className="max-h-48 space-y-2 overflow-y-auto">
+                                    {selected.activities.map((a: any) => (
+                                        <div key={a.id} className="flex items-start gap-2 text-sm">
+                                            <span className="mt-0.5 text-xs text-gray-400">{new Date(a.created_at).toLocaleDateString()}</span>
+                                            <div>
+                                                <span className="font-medium text-gray-700">{a.title}</span>
+                                                {a.description && <p className="text-xs text-gray-500">{a.description}</p>}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
+            {/* Move Stage Modal */}
+            <Modal isOpen={moveOpen} onClose={() => setMoveOpen(false)} title="Move Deal to Stage" maxWidth="400px">
+                <div className="space-y-2">
+                    {stages.filter((s) => s.is_active).map((s) => (
+                        <button
+                            key={s.id}
+                            onClick={() => handleMoveStage(s.id)}
+                            disabled={selected?.stage === s.id}
+                            className={`flex w-full items-center justify-between rounded-lg border p-3 text-left transition-colors ${
+                                selected?.stage === s.id ? 'border-gray-200 text-gray-400' : 'border-gray-100 hover:border-orange-200'
+                            }`}
+                        >
+                            <div className="flex items-center gap-2">
+                                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }}></span>
+                                <span className="text-sm font-medium text-gray-800">{s.name}</span>
+                            </div>
+                            <span className="text-xs text-gray-400">{s.probability}%</span>
+                        </button>
+                    ))}
+                </div>
+            </Modal>
+
+            {/* Delete Confirm */}
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Deal"
+                message={`Are you sure you want to delete "${selected?.title}"?`}
+                destructive
+            />
+        </div>
+    );
+}
+
