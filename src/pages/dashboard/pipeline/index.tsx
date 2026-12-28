@@ -391,3 +391,78 @@ export default function PipelinePage() {
     );
 }
 
+function StatCard({ label, value, icon: Icon, color = 'text-gray-400' }: { label: string; value: string | number; icon: any; color?: string }) {
+    return (
+        <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
+                <Icon size={18} className={color} />
+            </div>
+            <p className="text-xl font-bold text-gray-900">{value}</p>
+            <p className="mt-0.5 text-xs text-gray-500">{label}</p>
+        </div>
+    );
+}
+
+function DetailField({ label, value }: { label: string; value: string }) {
+    return (
+        <div>
+            <p className="text-xs font-medium text-gray-400">{label}</p>
+            <p className="mt-0.5 text-sm font-medium text-gray-800">{value}</p>
+        </div>
+    );
+}
+
+function BoardView({ board, loading, onDealClick }: {
+    board: BoardColumn[];
+    loading: boolean;
+    onDealClick: (d: Deal) => void;
+}) {
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center py-20">
+                <div className="h-12 w-12 animate-spin rounded-full border-4 border-orange-200 border-t-orange-600"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex gap-3 overflow-x-auto pb-4">
+            {board.map((col) => (
+                <div key={col.stage.id} className="w-72 shrink-0 rounded-xl border border-gray-100 bg-gray-50">
+                    <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: col.stage.color }}></span>
+                            <span className="text-sm font-semibold text-gray-800">{col.stage.name}</span>
+                        </div>
+                        <span className="text-xs text-gray-400">{col.deals.length}</span>
+                    </div>
+                    <div className="max-h-[60vh] space-y-2 overflow-y-auto p-2">
+                        {col.deals.map((deal) => (
+                            <div
+                                key={deal.id}
+                                className="cursor-pointer rounded-lg border border-gray-100 bg-white p-3 shadow-sm transition-shadow hover:shadow-md"
+                                onClick={() => onDealClick(deal)}
+                            >
+                                <p className="text-sm font-medium text-gray-800">{deal.title}</p>
+                                {deal.company_name && <p className="mt-0.5 text-xs text-gray-400">{deal.company_name}</p>}
+                                <div className="mt-2 flex items-center justify-between">
+                                    <span className="text-sm font-semibold text-gray-900">{deal.currency} {Number(deal.value).toLocaleString()}</span>
+                                    <span className={`text-xs font-medium capitalize ${PRIORITY_COLORS[deal.priority] || ''}`}>{deal.priority}</span>
+                                </div>
+                                {deal.expected_close_date && (
+                                    <p className="mt-1 text-xs text-gray-400">
+                                        Close: {new Date(deal.expected_close_date).toLocaleDateString()}
+                                    </p>
+                                )}
+                                {deal.owner_name && <p className="mt-1 text-xs text-gray-400">{deal.owner_name}</p>}
+                            </div>
+                        ))}
+                        {col.deals.length === 0 && (
+                            <p className="py-8 text-center text-xs text-gray-400">No deals</p>
+                        )}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
