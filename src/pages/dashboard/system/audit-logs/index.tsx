@@ -71,3 +71,109 @@ function formatActionLabel(action: string) {
     return action.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+export default function AuditLogsPage() {
+    const dispatch = useDispatch<AppDispatch>();
+    const { logs, stats, loading } = useSelector((state: RootState) => state.auditLogs);
+
+    const [viewOpen, setViewOpen] = useState(false);
+    const [selectedLog, setSelectedLog] = useState<any>(null);
+    const [filterAction, setFilterAction] = useState<any>(null);
+    const [filterEntity, setFilterEntity] = useState('');
+    const [activeTab, setActiveTab] = useState('logs');
+
+    useEffect(() => {
+        dispatch(fetchAuditLogs(undefined));
+        dispatch(fetchAuditLogStats());
+    }, [dispatch]);
+
+    const handleFilter = () => {
+        const params: Record<string, string> = {};
+        if (filterAction) params.action_type = filterAction.value;
+        if (filterEntity) params.entity_name = filterEntity;
+        dispatch(fetchAuditLogs(params));
+    };
+
+    const clearFilters = () => {
+        setFilterAction(null);
+        setFilterEntity('');
+        dispatch(fetchAuditLogs(undefined));
+    };
+
+    const handleRefresh = () => {
+        clearFilters();
+        dispatch(fetchAuditLogStats());
+    };
+
+    const logList = Array.isArray(logs) ? logs : [];
+
+    const entityOptions = useMemo(() => {
+        const entities = new Set(logList.map((l: any) => l.entity_name).filter(Boolean));
+        return Array.from(entities).map((e) => ({ value: e, label: e }));
+    }, [logList]);
+
+    const tabs = [
+        { id: 'logs', label: 'All Logs' },
+        { id: 'analytics', label: 'Analytics' },
+        { id: 'users', label: 'User Activity' },
+    ];
+
+    const columns: Column[] = [
+        {
+            accessor: 'user_name', title: 'User',
+            render: (row: any) => (
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200">
+                        <IconUser className="h-3.5 w-3.5 text-gray-400" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-gray-800">{row.user_name}</p>
+                        {row.user_email && <p className="text-xs text-gray-400">{row.user_email}</p>}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            accessor: 'action_type', title: 'Action',
+            render: (row: any) => (
+                <span className={`text-xs font-semibold uppercase ${ACTION_ICONS[row.action_type] || 'text-gray-500'}`}>
+                    {formatActionLabel(row.action_type)}
+                </span>
+            ),
+        },
+        {
+            accessor: 'entity_name', title: 'Entity',
+            render: (row: any) => (
+                <div>
+                    <span className="text-sm font-medium text-gray-700">{row.entity_name}</span>
+                    {row.entity_id && <span className="ml-1.5 text-xs text-gray-400">#{row.entity_id.substring(0, 8)}</span>}
+                </div>
+            ),
+        },
+        {
+            accessor: 'description', title: 'Description',
+            render: (row: any) => <span className="max-w-xs truncate text-sm text-gray-500">{row.description || '—'}</span>,
+        },
+        {
+            accessor: 'ip_address', title: 'IP',
+            render: (row: any) => <code className="text-xs text-gray-500">{row.ip_address || '—'}</code>,
+        },
+        {
+            accessor: 'created_at', title: 'Time',
+            render: (row: any) => (
+                <div>
+                    <p className="text-sm text-gray-600">{formatTimeAgo(row.created_at)}</p>
+                    <p className="text-[10px] text-gray-400">{formatDate(row.created_at)}</p>
+                </div>
+            ),
+        },
+    ];
+
+    const actions = (row: any) => (
+        <button
+            onClick={() => { setSelectedLog(row); setViewOpen(true); }}
+            className="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+        >
+            <IconEye size={16} /> View Details
+        </button>
+    );
+
