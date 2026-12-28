@@ -137,3 +137,101 @@ export default function FollowUpsPage() {
                 </DefaultButton>
             </div>
 
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Total" value={stats?.total ?? 0} icon={IconCalendarEvent} color="text-blue-600" />
+                <StatCard label="Pending" value={stats?.pending ?? 0} icon={IconClock} color="text-orange-600" />
+                <StatCard label="Completed" value={stats?.completed ?? 0} icon={IconCheck} color="text-emerald-600" />
+                <StatCard label="Overdue" value={stats?.overdue ?? 0} icon={IconAlertTriangle} color="text-red-600" />
+            </div>
+
+            <DataGrid
+                title="Follow-ups"
+                columns={columns}
+                data={followUps}
+                searchable
+                sortable
+                paginate
+                rowsPerPage={15}
+                exportable
+                printable
+                actions={actions}
+                loading={loading}
+                onRefresh={load}
+                onRowClick={(row: FollowUp) => { setSelected(row); setViewOpen(true); }}
+                emptyMessage="No follow-ups found"
+            />
+
+            {/* Create */}
+            <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title="Create Follow-up" maxWidth="550px">
+                <div className="space-y-4">
+                    <TextInput label="Subject" value={form.subject || ''} onChange={(e: any) => setForm({ ...form, subject: e.target.value })} required />
+                    <div className="grid grid-cols-2 gap-3">
+                        <SelectInput
+                            label="Type"
+                            options={TYPE_OPTIONS}
+                            value={TYPE_OPTIONS.find((o) => o.value === form.follow_up_type) || null}
+                            onChange={(val: any) => setForm({ ...form, follow_up_type: val?.value || 'email' })}
+                        />
+                        <TextInput label="Due Date" type="datetime-local" value={form.due_date || ''} onChange={(e: any) => setForm({ ...form, due_date: e.target.value })} required />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <SelectInput
+                            label="Lead"
+                            options={leadOptions}
+                            value={leadOptions.find((o) => o.value === form.lead) || null}
+                            onChange={(val: any) => setForm({ ...form, lead: val?.value || '' })}
+                            isClearable
+                            isSearchable
+                        />
+                        <SelectInput
+                            label="Assigned To"
+                            options={userOptions}
+                            value={userOptions.find((o) => o.value === form.assigned_to) || null}
+                            onChange={(val: any) => setForm({ ...form, assigned_to: val?.value || '' })}
+                            isClearable
+                        />
+                    </div>
+                    <TextAreaInput label="Notes" value={form.notes || ''} onChange={(e: any) => setForm({ ...form, notes: e.target.value })} rows={3} />
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton variant="primary" onClick={handleCreate}>Create Follow-up</DefaultButton>
+                        <CancelButton onClick={() => setCreateOpen(false)}>Cancel</CancelButton>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* View */}
+            <Modal isOpen={viewOpen} onClose={() => setViewOpen(false)} title="Follow-up Details" maxWidth="550px" showClose>
+                {selected && (
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-bold text-gray-900">{selected.subject}</h3>
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                            <DetailField label="Type" value={selected.follow_up_type} />
+                            <DetailField label="Status" value={selected.status} />
+                            <DetailField label="Due Date" value={new Date(selected.due_date).toLocaleString()} />
+                            <DetailField label="Lead" value={selected.lead_name || '-'} />
+                            <DetailField label="Company" value={selected.company_name || '-'} />
+                            <DetailField label="Assigned To" value={selected.assigned_to_name || '-'} />
+                            {selected.completed_at && <DetailField label="Completed" value={new Date(selected.completed_at).toLocaleString()} />}
+                        </div>
+                        {selected.notes && (
+                            <div>
+                                <p className="mb-1 text-xs font-medium text-gray-400">Notes</p>
+                                <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.notes}</p>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title="Delete Follow-up"
+                message={`Are you sure you want to delete "${selected?.subject}"?`}
+                destructive
+            />
+        </div>
+    );
+}
+
