@@ -220,3 +220,93 @@ export default function CompaniesPage() {
         </>
     );
 
+    const detail = useSelector((state: RootState) => state.companies.currentCompany);
+    const viewData = detail?.id === selectedCompany?.id ? detail : selectedCompany;
+
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">Companies</h1>
+                    <p className="mt-1 text-sm text-gray-500">Manage organizations and track their lead pipelines.</p>
+                </div>
+                <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={openCreate}>
+                    Add Company
+                </DefaultButton>
+            </div>
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                <StatCard label="Total Companies" value={analytics.total} icon={IconBuilding} color="text-blue-600" />
+                <StatCard label="Clients" value={analytics.clients} icon={IconCheck} color="text-emerald-600" />
+                <StatCard label="Prospects" value={analytics.prospects} icon={IconTarget} color="text-purple-600" />
+                <StatCard label="Total Leads" value={analytics.totalLeads} icon={IconUsers} color="text-orange-600" />
+                <StatCard label="Pipeline Value" value={formatCurrency(analytics.pipeline)} icon={IconCurrencyDollar} color="text-cyan-600" />
+            </div>
+
+            {/* Table */}
+            <DataGrid
+                columns={columns}
+                data={companyList}
+                title="All Companies"
+                loading={loading}
+                onRefresh={() => { dispatch(fetchCompanies()); dispatch(fetchCompanyStats()); }}
+                actions={actions}
+                idAccessor="id"
+            />
+
+            {/* Create/Edit Modal */}
+            <Modal isOpen={formOpen} onClose={() => { setFormOpen(false); resetForm(); }} title={editMode ? 'Edit Company' : 'Add Company'} maxWidth="44rem">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <p className="text-xs font-semibold uppercase text-gray-400">Basic Information</p>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Company Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Company name" required />
+                        <TextInput label="Website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://company.com" />
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                        <TextInput label="Industry" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="Technology, Finance..." />
+                        <SelectInput
+                            label="Company Size"
+                            options={SIZE_OPTIONS}
+                            value={SIZE_OPTIONS.find((o) => o.value === form.size) || null}
+                            onChange={(val: any) => setForm({ ...form, size: val?.value || '' })}
+                            placeholder="Select size"
+                            isClearable
+                        />
+                        <TextInput label="Founded Year" type="number" value={form.founded_year} onChange={(e) => setForm({ ...form, founded_year: e.target.value })} placeholder="e.g. 2010" />
+                    </div>
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Contact</p>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+1-555-0100" />
+                        <TextInput label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="info@company.com" />
+                    </div>
+                    <TextInput label="LinkedIn URL" value={form.linkedin_url} onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })} placeholder="https://linkedin.com/company/..." />
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Location</p>
+                    <TextInput label="Address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Street address" />
+                    <div className="grid grid-cols-3 gap-4">
+                        <TextInput label="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City" />
+                        <TextInput label="State" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} placeholder="State/Province" />
+                        <TextInput label="Country" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} placeholder="Country" />
+                    </div>
+
+                    <p className="text-xs font-semibold uppercase text-gray-400 pt-2">Business</p>
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextInput label="Annual Revenue ($)" type="number" value={form.annual_revenue} onChange={(e) => setForm({ ...form, annual_revenue: e.target.value })} placeholder="e.g. 50000000" />
+                        <div className="flex items-end gap-4 pb-1">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={form.is_client}
+                                    onChange={(e) => setForm({ ...form, is_client: e.target.checked })}
+                                    className="h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                                />
+                                <span className="text-sm text-gray-700">Is Client</span>
+                            </label>
+                        </div>
+                    </div>
+                    <TextAreaInput label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="About this company..." />
+
