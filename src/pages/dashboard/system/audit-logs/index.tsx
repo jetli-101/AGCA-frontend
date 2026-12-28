@@ -177,3 +177,110 @@ export default function AuditLogsPage() {
         </button>
     );
 
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">Audit Logs</h1>
+                    <p className="mt-1 text-sm text-gray-500">Track all system activities, user actions, and changes.</p>
+                </div>
+            </div>
+
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <StatCard label="Total Events" value={stats?.total ?? 0} icon={IconFileAnalytics} color="text-blue-600" />
+                <StatCard label="Today" value={stats?.today ?? 0} icon={IconCalendar} change={stats && stats.today > 0 ? 'up' : undefined} color="text-green-600" />
+                <StatCard label="This Week" value={stats?.this_week ?? 0} icon={IconActivity} color="text-purple-600" />
+                <StatCard label="This Month" value={stats?.this_month ?? 0} icon={IconClock} color="text-orange-600" />
+                <StatCard label="Active Users" value={stats?.unique_users ?? 0} icon={IconUsers} color="text-cyan-600" />
+                <StatCard label="Entity Types" value={stats?.unique_entities ?? 0} icon={IconCategory} color="text-rose-600" />
+            </div>
+
+            {/* Tabs */}
+            <div className="border-b border-gray-200">
+                <div className="flex gap-0">
+                    {tabs.map((tab) => (
+                        <Tab key={tab.id} label={tab.label} isActive={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} />
+                    ))}
+                </div>
+            </div>
+
+            {/* All Logs Tab */}
+            {activeTab === 'logs' && (
+                <div className="space-y-4">
+                    {/* Filters */}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <div className="w-48">
+                            <SelectInput
+                                label="Action Type"
+                                options={ACTION_OPTIONS}
+                                value={filterAction}
+                                onChange={(val: any) => setFilterAction(val)}
+                                placeholder="All actions"
+                                isClearable
+                            />
+                        </div>
+                        <div className="w-48">
+                            <SelectInput
+                                label="Entity"
+                                options={entityOptions}
+                                value={filterEntity ? { value: filterEntity, label: filterEntity } : null}
+                                onChange={(val: any) => setFilterEntity(val?.value || '')}
+                                placeholder="All entities"
+                                isClearable
+                            />
+                        </div>
+                        <div className="flex gap-2">
+                            <DefaultButton variant="primary" size="sm" icon={<IconFilter size={14} />} onClick={handleFilter}>Apply</DefaultButton>
+                            {(filterAction || filterEntity) && (
+                                <DefaultButton variant="outline" size="sm" icon={<IconX size={14} />} onClick={clearFilters}>Clear</DefaultButton>
+                            )}
+                        </div>
+                    </div>
+
+                    <DataGrid
+                        columns={columns}
+                        data={logList}
+                        title="System Audit Logs"
+                        loading={loading}
+                        onRefresh={handleRefresh}
+                        actions={actions}
+                        idAccessor="id"
+                    />
+                </div>
+            )}
+
+            {/* Analytics Tab */}
+            {activeTab === 'analytics' && (
+                <div className="space-y-5">
+                    {/* Activity Trend */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                        <h3 className="mb-1 text-sm font-semibold text-gray-800">Activity Trend (Last 30 Days)</h3>
+                        <p className="mb-4 text-xs text-gray-400">{stats?.this_month ?? 0} events this month</p>
+                        {stats?.activity_by_day && stats.activity_by_day.length > 0 ? (
+                            <div className="h-[280px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={stats.activity_by_day} margin={{ left: 0, right: 10 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                        <XAxis
+                                            dataKey="day"
+                                            tick={{ fill: '#666', fontSize: 12 }}
+                                            tickFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                        />
+                                        <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                        <Tooltip
+                                            contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                            labelFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                                            formatter={(value: any) => [value, 'Events']}
+                                        />
+                                        <Area type="monotone" dataKey="count" stroke={SERIES_BLUE} fill={SERIES_BLUE} fillOpacity={0.1} strokeWidth={2} name="Events" />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        ) : (
+                            <div className="flex h-[280px] items-center justify-center text-sm text-gray-400">No activity data yet</div>
+                        )}
+                    </div>
+
