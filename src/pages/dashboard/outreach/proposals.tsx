@@ -429,3 +429,32 @@ export default function ProposalsPage() {
     );
 }
 
+function StatCard({ label, value, icon: Icon, alert, color = 'text-gray-400' }: { label: string; value: string | number; icon: any; alert?: boolean; color?: string }) {
+    return (
+        <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
+                <Icon size={18} className={alert ? 'text-red-500' : color} />
+            </div>
+            <p className={`text-xl font-bold ${alert ? 'text-red-600' : 'text-gray-900'}`}>{value}</p>
+            <p className="mt-0.5 text-xs text-gray-500">{label}</p>
+        </div>
+    );
+}
+
+function DetailField({ label, value }: { label: string; value: string }) {
+    return (
+        <div>
+            <p className="text-xs font-medium text-gray-400">{label}</p>
+            <p className="mt-0.5 text-sm font-medium text-gray-800">{value}</p>
+        </div>
+    );
+}
+
+function Section({ title, content }: { title: string; content: string }) {
+    return (
+        <div>
+            <p className="text-xs font-semibold uppercase text-gray-400 mb-1">{title}</p>
+            <p className="text-sm text-gray-700 whitespace-pre-line">{content}</p>
+        </div>
+    );
+}
