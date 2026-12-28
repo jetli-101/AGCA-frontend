@@ -329,3 +329,96 @@ export default function OutreachPage() {
                 <CampaignForm onSubmit={handleUpdateCamp} submitLabel="Save Changes" />
             </Modal>
 
+            {/* View Campaign */}
+            <Modal isOpen={viewCampOpen} onClose={() => setViewCampOpen(false)} title="Campaign Details" maxWidth="600px" showClose>
+                {selectedCamp && (
+                    <div className="space-y-4">
+                        <div className="flex items-start justify-between">
+                            <h3 className="text-lg font-bold text-gray-900">{selectedCamp.name}</h3>
+                            <span className={`text-sm font-medium capitalize ${STATUS_COLORS[selectedCamp.status] || ''}`}>{selectedCamp.status}</span>
+                        </div>
+                        {selectedCamp.description && <p className="text-sm text-gray-500">{selectedCamp.description}</p>}
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                            <DetailField label="Type" value={selectedCamp.campaign_type.replace('_', ' ')} />
+                            <DetailField label="Template" value={selectedCamp.template_name || '-'} />
+                            <DetailField label="Leads" value={String(selectedCamp.lead_count)} />
+                            <DetailField label="Messages" value={String(selectedCamp.message_count)} />
+                            <DetailField label="Created By" value={selectedCamp.created_by_name || '-'} />
+                            <DetailField label="Created" value={new Date(selectedCamp.created_at).toLocaleDateString()} />
+                            {selectedCamp.started_at && <DetailField label="Started" value={new Date(selectedCamp.started_at).toLocaleDateString()} />}
+                            {selectedCamp.completed_at && <DetailField label="Completed" value={new Date(selectedCamp.completed_at).toLocaleDateString()} />}
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Create Message */}
+            <Modal isOpen={createMsgOpen} onClose={() => setCreateMsgOpen(false)} title="Create Message" maxWidth="550px">
+                <div className="space-y-4">
+                    <SelectInput
+                        label="Channel"
+                        options={CHANNEL_OPTIONS}
+                        value={CHANNEL_OPTIONS.find((o) => o.value === form.channel) || null}
+                        onChange={(val: any) => setForm({ ...form, channel: val?.value || 'email' })}
+                    />
+                    <SelectInput
+                        label="Lead"
+                        options={leadOptions}
+                        value={leadOptions.find((o) => o.value === form.lead) || null}
+                        onChange={(val: any) => setForm({ ...form, lead: val?.value || '' })}
+                        isClearable
+                        isSearchable
+                    />
+                    <TextInput label="Recipient Name" value={form.recipient_name || ''} onChange={(e: any) => setForm({ ...form, recipient_name: e.target.value })} />
+                    <TextInput label="Recipient Email" value={form.recipient_email || ''} onChange={(e: any) => setForm({ ...form, recipient_email: e.target.value })} />
+                    <TextInput label="Subject" value={form.subject || ''} onChange={(e: any) => setForm({ ...form, subject: e.target.value })} required />
+                    <TextAreaInput label="Body" value={form.body || ''} onChange={(e: any) => setForm({ ...form, body: e.target.value })} rows={4} />
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                        <DefaultButton variant="primary" onClick={handleCreateMsg}>Create Message</DefaultButton>
+                        <CancelButton onClick={() => setCreateMsgOpen(false)}>Cancel</CancelButton>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* View Message */}
+            <Modal isOpen={viewMsgOpen} onClose={() => setViewMsgOpen(false)} title="Message Details" maxWidth="600px" showClose>
+                {selectedMsg && (
+                    <div className="space-y-4">
+                        <div className="flex items-start justify-between">
+                            <h3 className="text-lg font-bold text-gray-900">{selectedMsg.subject || 'No Subject'}</h3>
+                            <span className={`text-sm font-medium capitalize ${MSG_STATUS_COLORS[selectedMsg.status] || ''}`}>{selectedMsg.status}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                            <DetailField label="Channel" value={selectedMsg.channel} />
+                            <DetailField label="Recipient" value={selectedMsg.recipient_name || '-'} />
+                            <DetailField label="Email" value={selectedMsg.recipient_email || '-'} />
+                            <DetailField label="Campaign" value={selectedMsg.campaign_name || '-'} />
+                            <DetailField label="Lead" value={selectedMsg.lead_name || '-'} />
+                            <DetailField label="Sent By" value={selectedMsg.sent_by_name || '-'} />
+                            <DetailField label="Sent" value={selectedMsg.sent_at ? new Date(selectedMsg.sent_at).toLocaleDateString() : '-'} />
+                            {selectedMsg.opened_at && <DetailField label="Opened" value={new Date(selectedMsg.opened_at).toLocaleDateString()} />}
+                            {selectedMsg.replied_at && <DetailField label="Replied" value={new Date(selectedMsg.replied_at).toLocaleDateString()} />}
+                        </div>
+                        {selectedMsg.body && (
+                            <div>
+                                <p className="mb-1 text-xs font-medium text-gray-400">Body</p>
+                                <div className="rounded-lg border border-gray-100 p-3 text-sm text-gray-700 whitespace-pre-wrap">{selectedMsg.body}</div>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
+            {/* Delete Confirm */}
+            <ConfirmDialog
+                open={confirmOpen}
+                onCancel={() => setConfirmOpen(false)}
+                onConfirm={handleDelete}
+                title={`Delete ${confirmTarget?.type === 'campaign' ? 'Campaign' : 'Message'}`}
+                message={`Are you sure you want to delete "${confirmTarget?.type === 'campaign' ? confirmTarget?.item?.name : confirmTarget?.item?.subject}"?`}
+                destructive
+            />
+        </div>
+    );
+}
+
