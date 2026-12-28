@@ -133,3 +133,100 @@ export default function UserTracker() {
         <div className="space-y-5 p-4">
             <BreadCrumb />
 
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">User Analytics</h1>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Comprehensive overview of users, roles, activity, and security.
+                    </p>
+                </div>
+                <DefaultButton variant="outline" size="sm" icon={<IconRefresh size={16} />} onClick={() => dispatch(fetchUserStats())}>
+                    Refresh
+                </DefaultButton>
+            </div>
+
+            {/* Stat tiles */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+                {statCards.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                        <div key={card.label} className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+                            <div className="mb-2 flex items-center justify-between">
+                                <Icon size={18} className="text-gray-400" />
+                            </div>
+                            <p className={`text-xl font-bold ${card.color}`}>{card.value}</p>
+                            <p className="mt-0.5 text-xs text-gray-500">{card.label}</p>
+                            {card.sub && <p className="mt-1 text-[10px] text-gray-400">{card.sub}</p>}
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Tabs */}
+            <div className="border-b border-gray-200">
+                <div className="flex gap-0">
+                    {tabs.map((tab) => (
+                        <Tab key={tab.id} label={tab.label} isActive={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} />
+                    ))}
+                </div>
+            </div>
+
+            {/* Overview Tab */}
+            {activeTab === 'overview' && (
+                <div className="space-y-5">
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        {/* Role Distribution - horizontal bar */}
+                        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                            <div className="mb-1 flex items-center gap-2">
+                                <IconChartBar size={18} className="text-gray-400" />
+                                <h3 className="text-sm font-semibold text-gray-800">Role Distribution</h3>
+                            </div>
+                            <p className="mb-4 text-xs text-gray-400">{stats.role_distribution.length} roles configured</p>
+                            {roleChartData.length > 0 ? (
+                                <div className="h-[260px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={roleChartData} layout="vertical" margin={{ left: 10, right: 30 }}>
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                                            <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="name" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
+                                            <Tooltip
+                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                formatter={(value: any) => [value, 'Members']}
+                                            />
+                                            <Bar dataKey="members" fill={SERIES_BLUE} radius={[0, 4, 4, 0]} maxBarSize={24} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex h-[260px] items-center justify-center text-sm text-gray-400">No roles configured</div>
+                            )}
+                        </div>
+
+                        {/* Registration Timeline - area */}
+                        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                            <div className="mb-1 flex items-center gap-2">
+                                <IconActivity size={18} className="text-gray-400" />
+                                <h3 className="text-sm font-semibold text-gray-800">Registration Timeline</h3>
+                            </div>
+                            <p className="mb-4 text-xs text-gray-400">Monthly user sign-ups</p>
+                            {stats.registration_by_month.length > 0 ? (
+                                <div className="h-[260px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <AreaChart data={stats.registration_by_month} margin={{ left: 0, right: 10 }}>
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                            <XAxis dataKey="month" tick={{ fill: '#666', fontSize: 12 }} />
+                                            <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
+                                            <Tooltip
+                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                formatter={(value: any) => [value, 'Users']}
+                                            />
+                                            <Area type="monotone" dataKey="count" stroke={SERIES_AQUA} fill={SERIES_AQUA} fillOpacity={0.1} strokeWidth={2} name="Registrations" />
+                                        </AreaChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            ) : (
+                                <div className="flex h-[260px] items-center justify-center text-sm text-gray-400">No registration data</div>
+                            )}
+                        </div>
+                    </div>
+
