@@ -139,3 +139,129 @@ export default function ModulesManagement() {
         </>
     );
 
+    return (
+        <div className="space-y-5 p-4">
+            <BreadCrumb />
+            <div>
+                <h1 className="text-2xl font-bold text-gray-900">Modules Management</h1>
+                <p className="mt-1 text-sm text-gray-500">View and manage all system modules.</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Total Modules</span>
+                        <IconApps size={20} className="text-gray-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-gray-900">{analytics.total}</p>
+                </div>
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Active Modules</span>
+                        <IconCircleCheckFilled size={20} className="text-green-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-green-600">{analytics.active}</p>
+                </div>
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Parent Modules</span>
+                        <IconFolder size={20} className="text-orange-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-orange-600">{analytics.parents}</p>
+                </div>
+                <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between">
+                        <span className="text-sm font-medium text-gray-500">Child Modules</span>
+                        <IconFile size={20} className="text-blue-400" />
+                    </div>
+                    <p className="text-2xl font-bold text-blue-600">{analytics.children}</p>
+                </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+                <DefaultButton variant="primary" size="sm" icon={<IconPlus size={16} />} onClick={() => setFormOpen(true)}>Add Module</DefaultButton>
+                <DefaultButton variant="outline" size="sm" icon={<IconHierarchy2 size={16} />} onClick={() => router.push('/dashboard/system/modules/tree')}>Tree View</DefaultButton>
+            </div>
+
+            <DataGrid columns={columns} data={moduleList} title="System Modules" loading={loading} onRefresh={() => dispatch(fetchAllModules())} actions={actions} idAccessor="id" />
+
+            <Modal isOpen={formOpen} onClose={() => { setFormOpen(false); resetForm(); }} title="Create Module" maxWidth="36rem">
+                <form onSubmit={handleCreate} className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <TextInput
+                            label="Module Name"
+                            value={form.name}
+                            onChange={(e) => setForm({ ...form, name: e.target.value, text_id: e.target.value.toLowerCase().replace(/\s+/g, '_') })}
+                            placeholder="e.g. Lead Management"
+                            required
+                        />
+                        <TextInput
+                            label="Text ID"
+                            value={form.text_id}
+                            onChange={(e) => setForm({ ...form, text_id: e.target.value })}
+                            placeholder="e.g. lead_management"
+                            required
+                        />
+                    </div>
+                    <TextAreaInput
+                        label="Description"
+                        value={form.description}
+                        onChange={(e) => setForm({ ...form, description: e.target.value })}
+                        placeholder="Module description..."
+                    />
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <SelectInput
+                            label="Parent Module"
+                            options={parentOptions}
+                            value={parentOptions.find((o) => o.value === form.parent) || null}
+                            onChange={(val: any) => setForm({ ...form, parent: val?.value || '' })}
+                            placeholder="None (root module)"
+                            isClearable
+                        />
+                        <TextInput
+                            label="Header"
+                            value={form.header}
+                            onChange={(e) => setForm({ ...form, header: e.target.value })}
+                            placeholder="Sidebar section header"
+                        />
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <TextInput
+                            label="URL Path"
+                            value={form.url_path}
+                            onChange={(e) => setForm({ ...form, url_path: e.target.value })}
+                            placeholder="/dashboard/..."
+                        />
+                        <TextInput
+                            label="Icon"
+                            value={form.icon}
+                            onChange={(e) => setForm({ ...form, icon: e.target.value })}
+                            placeholder="e.g. IconUsers"
+                        />
+                        <TextInput
+                            label="Order"
+                            type="number"
+                            value={String(form.order_no)}
+                            onChange={(e) => setForm({ ...form, order_no: Number(e.target.value) })}
+                        />
+                    </div>
+                    <div className="flex gap-2 border-t border-gray-100 pt-2">
+                        <DefaultButton type="submit" variant="primary" disabled={submitting}>{submitting ? 'Creating...' : 'Create Module'}</DefaultButton>
+                        <CancelButton onClick={() => { setFormOpen(false); resetForm(); }}>Cancel</CancelButton>
+                    </div>
+                </form>
+            </Modal>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                title="Delete Module"
+                message={<>Are you sure you want to delete <strong>{selectedModule?.name}</strong>? This will also remove child modules.</>}
+                confirmLabel="Delete"
+                destructive
+                onConfirm={handleDelete}
+                onCancel={() => { setConfirmOpen(false); setSelectedModule(null); }}
+                loading={submitting}
+            />
+        </div>
+    );
+}
