@@ -240,7 +240,7 @@ const Header = ({ isMobile }: HeaderProps) => {
                             </div>
                             <div style={{ padding: '0.375rem' }}>
                                 <Link
-                                    href="/dashboard/settings"
+                                    href="/dashboard/profile"
                                     style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.8125rem', color: '#374151', textDecoration: 'none', transition: 'all 0.15s' }}
                                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#f9fafb'; }}
                                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
