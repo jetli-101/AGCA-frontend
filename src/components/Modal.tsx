@@ -48,15 +48,15 @@ const Modal: React.FC<ModalProps> = ({
             />
             <div
                 className="relative z-50 flex w-full flex-col rounded-xl shadow-xl"
-                style={{ maxWidth, maxHeight: 'calc(100vh - 4rem)', backgroundColor: '#ffffff' }}
+                style={{ maxWidth, maxHeight: 'calc(100vh - 4rem)', backgroundColor: 'var(--c-bg-ffffff)' }}
             >
                 {(title || showClose) && (
                     <div
                         className="flex shrink-0 items-center justify-between px-6 py-4"
-                        style={{ borderBottom: '1px solid #e5e7eb' }}
+                        style={{ borderBottom: '1px solid var(--c-border-e5e7eb)' }}
                     >
                         {title && (
-                            <h3 className="text-lg font-semibold" style={{ color: '#1f2937' }}>
+                            <h3 className="text-lg font-semibold" style={{ color: 'var(--c-text-1f2937)' }}>
                                 {title}
                             </h3>
                         )}
@@ -64,7 +64,7 @@ const Modal: React.FC<ModalProps> = ({
                             <button
                                 onClick={onClose}
                                 className="rounded-full p-1 transition-colors hover:bg-gray-100"
-                                style={{ color: '#6b7280' }}
+                                style={{ color: 'var(--c-text-6b7280)' }}
                             >
                                 <IconX className="h-5 w-5" />
                             </button>
