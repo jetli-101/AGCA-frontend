@@ -11,7 +11,7 @@ export default function Loader() {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--c-bg-ffffff)',
             }}
         >
             <img
@@ -25,7 +25,7 @@ export default function Loader() {
                     width: '192px',
                     overflow: 'hidden',
                     borderRadius: '9999px',
-                    backgroundColor: '#e5e7eb',
+                    backgroundColor: 'var(--c-bg-e5e7eb)',
                 }}
             >
                 <div
