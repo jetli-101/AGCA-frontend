@@ -35,7 +35,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             />
             <div
                 className="relative z-50 w-full rounded-xl shadow-xl"
-                style={{ maxWidth: '24rem', backgroundColor: '#ffffff', border: '1px solid #e5e7eb' }}
+                style={{ maxWidth: '24rem', backgroundColor: 'var(--c-bg-ffffff)', border: '1px solid var(--c-border-e5e7eb)' }}
             >
                 <div className="px-5 pt-5">
                     <div className="flex items-center gap-2">
@@ -43,22 +43,22 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                             className="h-5 w-5"
                             style={{ color: destructive ? '#ef4444' : '#ea580c' }}
                         />
-                        <h3 className="text-base font-semibold" style={{ color: '#1f2937' }}>{title}</h3>
+                        <h3 className="text-base font-semibold" style={{ color: 'var(--c-text-1f2937)' }}>{title}</h3>
                     </div>
                 </div>
-                <div className="px-5 pb-4 pt-3 text-sm" style={{ color: '#374151' }}>
+                <div className="px-5 pb-4 pt-3 text-sm" style={{ color: 'var(--c-text-374151)' }}>
                     {message}
                 </div>
                 <div
                     className="flex items-center justify-end gap-3 px-5 py-4"
-                    style={{ borderTop: '1px solid #e5e7eb' }}
+                    style={{ borderTop: '1px solid var(--c-border-e5e7eb)' }}
                 >
                     <button
                         type="button"
                         onClick={onCancel}
                         disabled={loading}
                         className="rounded-full px-4 py-2 text-sm font-medium transition-colors"
-                        style={{ backgroundColor: '#ffffff', color: '#374151', border: '1px solid #d1d5db' }}
+                        style={{ backgroundColor: 'var(--c-bg-ffffff)', color: 'var(--c-text-374151)', border: '1px solid var(--c-border-d1d5db)' }}
                     >
                         {cancelLabel}
                     </button>
