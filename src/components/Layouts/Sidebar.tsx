@@ -145,9 +145,9 @@ export default function Sidebar() {
             <div className={semidark ? 'dark' : ''}>
                 <nav
                     className={`sidebar fixed bottom-0 top-0 z-50 h-full min-h-screen ${sidebarCollapsed ? 'w-[80px]' : 'w-[260px]'}`}
-                    style={{ backgroundColor: '#ffffff', boxShadow: '5px 0 25px 0 rgba(94,92,154,0.1)' }}
+                    style={{ backgroundColor: 'var(--c-bg-ffffff)', boxShadow: '5px 0 25px 0 rgba(94,92,154,0.1)' }}
                 >
-                    <div className="h-full" style={{ backgroundColor: '#ffffff' }}></div>
+                    <div className="h-full" style={{ backgroundColor: 'var(--c-bg-ffffff)' }}></div>
                 </nav>
             </div>
         );
@@ -172,13 +172,13 @@ export default function Sidebar() {
                 className={`sidebar fixed bottom-0 top-0 z-50 h-full min-h-screen transition-all duration-300 ${
                     sidebarCollapsed ? 'w-[80px]' : 'w-[260px]'
                 }`}
-                style={{ backgroundColor: '#ffffff', boxShadow: '5px 0 25px 0 rgba(94,92,154,0.1)' }}
+                style={{ backgroundColor: 'var(--c-bg-ffffff)', boxShadow: '5px 0 25px 0 rgba(94,92,154,0.1)' }}
             >
-                <div className="flex h-full flex-col" style={{ backgroundColor: '#ffffff' }}>
+                <div className="flex h-full flex-col" style={{ backgroundColor: 'var(--c-bg-ffffff)' }}>
                     {/* Logo */}
                     <div
                         className="flex items-center justify-between px-4 py-4"
-                        style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e5e7eb' }}
+                        style={{ backgroundColor: 'var(--c-bg-ffffff)', borderBottom: '1px solid var(--c-border-e5e7eb)' }}
                     >
                         <div className="flex min-w-0 flex-1 items-center">
                             {!sidebarCollapsed ? (
@@ -209,21 +209,21 @@ export default function Sidebar() {
                                 backgroundColor: 'transparent', cursor: 'pointer',
                             }}
                             onClick={toggleSidebar}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fff7ed'; e.currentTarget.style.borderColor = 'rgba(249,115,22,0.2)'; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--c-bg-fff7ed)'; e.currentTarget.style.borderColor = 'rgba(249,115,22,0.2)'; }}
                             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; }}
                         >
                             {sidebarCollapsed ? (
-                                <IconLayoutSidebarLeftExpand style={{ height: '16px', width: '16px', color: '#6b7280' }} />
+                                <IconLayoutSidebarLeftExpand style={{ height: '16px', width: '16px', color: 'var(--c-text-6b7280)' }} />
                             ) : (
-                                <IconLayoutSidebarLeftCollapse style={{ height: '16px', width: '16px', color: '#6b7280' }} />
+                                <IconLayoutSidebarLeftCollapse style={{ height: '16px', width: '16px', color: 'var(--c-text-6b7280)' }} />
                             )}
                         </button>
                     </div>
 
                     {/* Menu */}
-                    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: '#ffffff' }}>
+                    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: 'var(--c-bg-ffffff)' }}>
                         {PerfectScrollbar ? (
-                            <PerfectScrollbar className="relative h-full" style={{ backgroundColor: '#ffffff' }}>
+                            <PerfectScrollbar className="relative h-full" style={{ backgroundColor: 'var(--c-bg-ffffff)' }}>
                                 <ul className="relative mt-4 space-y-0.5 p-4 py-0 font-semibold">
                                     {modulesLoading && authorizedModules.length === 0 ? (
                                         <li className="px-4 py-8 text-center text-sm text-gray-400">Loading modules...</li>
@@ -235,7 +235,7 @@ export default function Sidebar() {
                                                 {section.header && !sidebarCollapsed && (
                                                     <h2
                                                         className="-mx-4 mb-1 flex items-center px-7 py-3 font-extrabold uppercase"
-                                                        style={{ backgroundColor: 'rgba(224,230,237,0.3)', fontSize: '0.75rem', letterSpacing: '0.05em', color: '#6b7280' }}
+                                                        style={{ backgroundColor: 'var(--c-sidebar-heading)', fontSize: '0.75rem', letterSpacing: '0.05em', color: 'var(--c-text-6b7280)' }}
                                                     >
                                                         <span>{section.header}</span>
                                                     </h2>
@@ -255,7 +255,7 @@ export default function Sidebar() {
                                                                     <div className="flex items-center">
                                                                         <Icon className="shrink-0 group-hover:!text-primary" />
                                                                         {!sidebarCollapsed && (
-                                                                            <span style={{ color: '#0e1726', paddingLeft: '12px' }}>
+                                                                            <span style={{ color: 'var(--c-text-0e1726)', paddingLeft: '12px' }}>
                                                                                 {item.label}
                                                                             </span>
                                                                         )}
@@ -284,7 +284,7 @@ export default function Sidebar() {
                                                                 <div className="flex items-center">
                                                                     <Icon className="shrink-0 group-hover:!text-primary" />
                                                                     {!sidebarCollapsed && (
-                                                                        <span style={{ color: '#0e1726', paddingLeft: '12px' }}>
+                                                                        <span style={{ color: 'var(--c-text-0e1726)', paddingLeft: '12px' }}>
                                                                             {item.label}
                                                                         </span>
                                                                     )}
@@ -297,7 +297,7 @@ export default function Sidebar() {
                                                             </button>
                                                             {!sidebarCollapsed && AnimateHeight && (
                                                                 <AnimateHeight duration={300} height={isMenuActive ? 'auto' : 0}>
-                                                                    <ul className="sub-menu" style={{ color: '#6b7280' }}>
+                                                                    <ul className="sub-menu" style={{ color: 'var(--c-text-6b7280)' }}>
                                                                         {item.children!.map((child) => (
                                                                             <li key={child.key}>
                                                                                 <Link
@@ -325,26 +325,26 @@ export default function Sidebar() {
                     {/* Search at bottom */}
                     <div
                         className="sticky bottom-0 left-0 right-0 z-20 flex items-center gap-2 px-4 py-3"
-                        style={{ backgroundColor: '#ffffff', borderTop: '1px solid #e5e7eb' }}
+                        style={{ backgroundColor: 'var(--c-bg-ffffff)', borderTop: '1px solid var(--c-border-e5e7eb)' }}
                     >
                         {sidebarCollapsed ? (
-                            <span className="mx-auto" style={{ color: '#9ca3af' }}>
+                            <span className="mx-auto" style={{ color: 'var(--c-text-9ca3af)' }}>
                                 <IconSearch style={{ height: '20px', width: '20px' }} />
                             </span>
                         ) : (
                             <>
-                                <IconSearch style={{ height: '20px', width: '20px', color: '#9ca3af' }} />
+                                <IconSearch style={{ height: '20px', width: '20px', color: 'var(--c-text-9ca3af)' }} />
                                 <div className="relative w-full">
                                     <input
                                         type="text"
                                         className="w-full rounded py-2 pl-3 pr-8 text-sm focus:outline-none"
-                                        style={{ border: '1px solid #d1d5db', backgroundColor: '#f9fafb', color: '#0e1726' }}
+                                        style={{ border: '1px solid var(--c-border-d1d5db)', backgroundColor: 'var(--c-bg-f9fafb)', color: 'var(--c-text-0e1726)' }}
                                         placeholder="Search menu..."
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
                                     />
                                     {search && (
-                                        <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2" style={{ color: '#9ca3af' }} onClick={() => setSearch('')}>
+                                        <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2" style={{ color: 'var(--c-text-9ca3af)' }} onClick={() => setSearch('')}>
                                             <IconX size={16} />
                                         </button>
                                     )}
