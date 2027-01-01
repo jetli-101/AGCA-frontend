@@ -35,7 +35,7 @@ const Pagination: React.FC<PaginationProps> = ({
     return (
         <div className="flex items-center justify-between py-3">
             {totalItems !== undefined && itemsPerPage !== undefined && (
-                <span className="text-sm" style={{ color: '#6b7280' }}>
+                <span className="text-sm" style={{ color: 'var(--c-text-6b7280)' }}>
                     Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)} to{' '}
                     {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}
                 </span>
@@ -45,13 +45,13 @@ const Pagination: React.FC<PaginationProps> = ({
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
                     className="flex h-8 w-8 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                    style={{ backgroundColor: '#f3f4f6', color: '#374151' }}
+                    style={{ backgroundColor: 'var(--c-bg-f3f4f6)', color: 'var(--c-text-374151)' }}
                 >
                     <IconChevronLeft className="h-4 w-4" />
                 </button>
                 {getPageNumbers().map((page, idx) =>
                     page === '...' ? (
-                        <span key={`ellipsis-${idx}`} className="px-2 text-sm" style={{ color: '#9ca3af' }}>
+                        <span key={`ellipsis-${idx}`} className="px-2 text-sm" style={{ color: 'var(--c-text-9ca3af)' }}>
                             ...
                         </span>
                     ) : (
@@ -61,7 +61,7 @@ const Pagination: React.FC<PaginationProps> = ({
                             className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors"
                             style={{
                                 backgroundColor: currentPage === page ? '#ea580c' : 'transparent',
-                                color: currentPage === page ? '#ffffff' : '#374151',
+                                color: currentPage === page ? '#ffffff' : 'var(--c-text-374151)',
                             }}
                         >
                             {page}
@@ -72,7 +72,7 @@ const Pagination: React.FC<PaginationProps> = ({
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
                     className="flex h-8 w-8 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                    style={{ backgroundColor: '#f3f4f6', color: '#374151' }}
+                    style={{ backgroundColor: 'var(--c-bg-f3f4f6)', color: 'var(--c-text-374151)' }}
                 >
                     <IconChevronRight className="h-4 w-4" />
                 </button>
