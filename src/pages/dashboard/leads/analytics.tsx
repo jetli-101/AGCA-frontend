@@ -103,7 +103,7 @@ export default function LeadAnalyticsPage() {
                                         />
                                         <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                         <Tooltip
-                                            contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                            contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                             labelFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                                             formatter={(value: any) => [value, 'Leads']}
                                         />
@@ -132,7 +132,7 @@ export default function LeadAnalyticsPage() {
                                             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="name" width={100} tick={{ fill: '#191919', fontSize: 12 }} />
-                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
                                             <Bar dataKey="count" fill={SERIES_ORANGE} radius={[0, 4, 4, 0]} maxBarSize={24} />
                                         </BarChart>
                                     </ResponsiveContainer>
@@ -157,7 +157,7 @@ export default function LeadAnalyticsPage() {
                                             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="name" width={80} tick={{ fill: '#191919', fontSize: 12 }} />
-                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
                                             <Bar dataKey="count" fill={SERIES_AQUA} radius={[0, 4, 4, 0]} maxBarSize={24} />
                                         </BarChart>
                                     </ResponsiveContainer>
@@ -179,7 +179,7 @@ export default function LeadAnalyticsPage() {
                                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                                         <XAxis dataKey="month" tick={{ fill: '#666', fontSize: 12 }} />
                                         <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
-                                        <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                        <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
                                         <Bar dataKey="count" fill={SERIES_BLUE} radius={[4, 4, 0, 0]} maxBarSize={40} />
                                     </BarChart>
                                 </ResponsiveContainer>
@@ -210,7 +210,7 @@ export default function LeadAnalyticsPage() {
                                             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="name" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
-                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
                                             <Bar dataKey="count" fill={SERIES_ORANGE} radius={[0, 4, 4, 0]} maxBarSize={24} />
                                         </BarChart>
                                     </ResponsiveContainer>
@@ -235,7 +235,7 @@ export default function LeadAnalyticsPage() {
                                             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="industry" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
-                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                            <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
                                             <Bar dataKey="count" fill={SERIES_AQUA} radius={[0, 4, 4, 0]} maxBarSize={24} />
                                         </BarChart>
                                     </ResponsiveContainer>
@@ -297,7 +297,7 @@ export default function LeadAnalyticsPage() {
                                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
                                         <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                         <YAxis type="category" dataKey="country" width={130} tick={{ fill: '#191919', fontSize: 12 }} />
-                                        <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
+                                        <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }} formatter={(value: any) => [value, 'Leads']} />
                                         <Bar dataKey="count" fill={SERIES_BLUE} radius={[0, 4, 4, 0]} maxBarSize={24} />
                                     </BarChart>
                                 </ResponsiveContainer>
