@@ -27,12 +27,12 @@ const Breadcrumb: React.FC = () => {
 
     return (
         <nav aria-label="Breadcrumb">
-            <ol className="my-2 flex text-sm font-medium" style={{ color: '#6b7280' }}>
+            <ol className="my-2 flex text-sm font-medium" style={{ color: 'var(--c-text-6b7280)' }}>
                 <li className="flex items-center">
                     <a
                         onClick={() => router.push('/dashboard')}
                         className="cursor-pointer transition-colors hover:opacity-70"
-                        style={{ color: '#6b7280' }}
+                        style={{ color: 'var(--c-text-6b7280)' }}
                     >
                         Home
                     </a>
@@ -41,12 +41,12 @@ const Breadcrumb: React.FC = () => {
                     <li key={crumb.href} className="flex items-center">
                         <span className="mx-2" style={{ color: '#d1d5db' }}>/</span>
                         {index === breadcrumbs.length - 1 ? (
-                            <span style={{ color: '#1f2937' }}>{crumb.label}</span>
+                            <span style={{ color: 'var(--c-text-1f2937)' }}>{crumb.label}</span>
                         ) : (
                             <a
                                 onClick={() => router.push(crumb.href)}
                                 className="cursor-pointer transition-colors hover:opacity-70"
-                                style={{ color: '#6b7280' }}
+                                style={{ color: 'var(--c-text-6b7280)' }}
                             >
                                 {crumb.label}
                             </a>
