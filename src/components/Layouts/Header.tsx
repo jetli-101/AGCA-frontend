@@ -46,8 +46,8 @@ const Header = ({ isMobile }: HeaderProps) => {
         <header
             className="sticky top-0 z-[999]"
             style={{
-                backgroundColor: '#ffffff',
-                borderBottom: '1px solid #e5e7eb',
+                backgroundColor: 'var(--c-bg-ffffff)',
+                borderBottom: '1px solid var(--c-border-e5e7eb)',
             }}
         >
             <div
@@ -75,7 +75,7 @@ const Header = ({ isMobile }: HeaderProps) => {
                                 borderRadius: '8px',
                                 border: 'none',
                                 backgroundColor: 'transparent',
-                                color: '#374151',
+                                color: 'var(--c-text-374151)',
                                 cursor: 'pointer',
                             }}
                         >
@@ -89,14 +89,14 @@ const Header = ({ isMobile }: HeaderProps) => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '0.5rem',
-                            backgroundColor: '#f9fafb',
-                            border: '1px solid #e5e7eb',
+                            backgroundColor: 'var(--c-bg-f9fafb)',
+                            border: '1px solid var(--c-border-e5e7eb)',
                             borderRadius: '9999px',
                             padding: '0.5rem 1rem',
                             minWidth: isMobile ? '160px' : '320px',
                         }}
                     >
-                        <IconSearch size={16} style={{ color: '#9ca3af' }} />
+                        <IconSearch size={16} style={{ color: 'var(--c-text-9ca3af)' }} />
                         <input
                             type="text"
                             placeholder="Search leads, agents, campaigns..."
@@ -105,7 +105,7 @@ const Header = ({ isMobile }: HeaderProps) => {
                                 outline: 'none',
                                 backgroundColor: 'transparent',
                                 fontSize: '0.8125rem',
-                                color: '#374151',
+                                color: 'var(--c-text-374151)',
                                 width: '100%',
                             }}
                         />
@@ -127,11 +127,11 @@ const Header = ({ isMobile }: HeaderProps) => {
                             borderRadius: '8px',
                             border: 'none',
                             backgroundColor: 'transparent',
-                            color: '#6b7280',
+                            color: 'var(--c-text-6b7280)',
                             cursor: 'pointer',
                             transition: 'all 0.15s',
                         }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#f3f4f6'; }}
+                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-f3f4f6)'; }}
                         onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                     >
                         {themeConfig.isDarkMode ? <IconSun size={18} /> : <IconMoon size={18} />}
@@ -151,12 +151,12 @@ const Header = ({ isMobile }: HeaderProps) => {
                                     width: '36px',
                                     height: '36px',
                                     borderRadius: '8px',
-                                    color: '#6b7280',
+                                    color: 'var(--c-text-6b7280)',
                                     cursor: 'pointer',
                                     position: 'relative',
                                     transition: 'all 0.15s',
                                 }}
-                                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#f3f4f6'; }}
+                                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-f3f4f6)'; }}
                                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                             >
                                 <IconBell size={18} />
@@ -169,27 +169,27 @@ const Header = ({ isMobile }: HeaderProps) => {
                                         height: '8px',
                                         borderRadius: '50%',
                                         backgroundColor: '#ea580c',
-                                        border: '2px solid #ffffff',
+                                        border: '2px solid var(--c-border-ffffff)',
                                     }}
                                 />
                             </span>
                         }
                     >
-                        <div style={{ width: '360px', borderRadius: '12px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', overflow: 'hidden' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.875rem 1rem', borderBottom: '1px solid #f3f4f6' }}>
-                                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#1f2937' }}>Notifications</span>
+                        <div style={{ width: '360px', borderRadius: '12px', backgroundColor: 'var(--c-bg-ffffff)', border: '1px solid var(--c-border-e5e7eb)', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', overflow: 'hidden' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.875rem 1rem', borderBottom: '1px solid var(--c-border-f3f4f6)' }}>
+                                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--c-text-1f2937)' }}>Notifications</span>
                                 <span style={{ fontSize: '0.6875rem', color: '#ea580c', fontWeight: 500, cursor: 'pointer' }}>Mark all read</span>
                             </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1rem', color: '#9ca3af' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1rem', color: 'var(--c-text-9ca3af)' }}>
                                 <IconBell size={28} style={{ marginBottom: '0.5rem' }} />
-                                <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: '#6b7280' }}>No notifications yet</span>
-                                <span style={{ fontSize: '0.6875rem', color: '#9ca3af' }}>You&apos;re all caught up</span>
+                                <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--c-text-6b7280)' }}>No notifications yet</span>
+                                <span style={{ fontSize: '0.6875rem', color: 'var(--c-text-9ca3af)' }}>You&apos;re all caught up</span>
                             </div>
                         </div>
                     </Dropdown>
 
                     {/* Divider */}
-                    <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb', margin: '0 0.25rem' }} />
+                    <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--c-bg-e5e7eb)', margin: '0 0.25rem' }} />
 
                     {/* User profile */}
                     <Dropdown
@@ -207,7 +207,7 @@ const Header = ({ isMobile }: HeaderProps) => {
                                     cursor: 'pointer',
                                     transition: 'all 0.15s',
                                 }}
-                                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#f3f4f6'; }}
+                                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-f3f4f6)'; }}
                                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                             >
                                 <div
@@ -215,7 +215,7 @@ const Header = ({ isMobile }: HeaderProps) => {
                                         width: '34px',
                                         height: '34px',
                                         borderRadius: '8px',
-                                        backgroundColor: '#fff7ed',
+                                        backgroundColor: 'var(--c-bg-fff7ed)',
                                         color: '#ea580c',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -227,40 +227,40 @@ const Header = ({ isMobile }: HeaderProps) => {
                                     {getUserInitials()}
                                 </div>
                                 <div className="hidden sm:block" style={{ textAlign: 'left' as const }}>
-                                    <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#1f2937', lineHeight: 1.2 }}>{getUserDisplayName()}</div>
-                                    <div style={{ fontSize: '0.6875rem', color: '#9ca3af', lineHeight: 1.2 }}>Administrator</div>
+                                    <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--c-text-1f2937)', lineHeight: 1.2 }}>{getUserDisplayName()}</div>
+                                    <div style={{ fontSize: '0.6875rem', color: 'var(--c-text-9ca3af)', lineHeight: 1.2 }}>Administrator</div>
                                 </div>
                             </div>
                         }
                     >
-                        <div style={{ width: '220px', borderRadius: '12px', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', overflow: 'hidden' }}>
-                            <div style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #f3f4f6' }}>
-                                <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#1f2937' }}>{getUserDisplayName()}</div>
-                                <div style={{ fontSize: '0.6875rem', color: '#9ca3af' }}>{user?.email}</div>
+                        <div style={{ width: '220px', borderRadius: '12px', backgroundColor: 'var(--c-bg-ffffff)', border: '1px solid var(--c-border-e5e7eb)', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', overflow: 'hidden' }}>
+                            <div style={{ padding: '0.75rem 1rem', borderBottom: '1px solid var(--c-border-f3f4f6)' }}>
+                                <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--c-text-1f2937)' }}>{getUserDisplayName()}</div>
+                                <div style={{ fontSize: '0.6875rem', color: 'var(--c-text-9ca3af)' }}>{user?.email}</div>
                             </div>
                             <div style={{ padding: '0.375rem' }}>
                                 <Link
                                     href="/dashboard/profile"
-                                    style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.8125rem', color: '#374151', textDecoration: 'none', transition: 'all 0.15s' }}
-                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#f9fafb'; }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.8125rem', color: 'var(--c-text-374151)', textDecoration: 'none', transition: 'all 0.15s' }}
+                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-f9fafb)'; }}
                                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                                 >
-                                    <IconUser size={15} style={{ color: '#6b7280' }} /> Profile
+                                    <IconUser size={15} style={{ color: 'var(--c-text-6b7280)' }} /> Profile
                                 </Link>
                                 <Link
                                     href="/dashboard/settings"
-                                    style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.8125rem', color: '#374151', textDecoration: 'none', transition: 'all 0.15s' }}
-                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#f9fafb'; }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.8125rem', color: 'var(--c-text-374151)', textDecoration: 'none', transition: 'all 0.15s' }}
+                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-f9fafb)'; }}
                                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                                 >
-                                    <IconSettings size={15} style={{ color: '#6b7280' }} /> Settings
+                                    <IconSettings size={15} style={{ color: 'var(--c-text-6b7280)' }} /> Settings
                                 </Link>
-                                <div style={{ height: '1px', backgroundColor: '#f3f4f6', margin: '0.25rem 0' }} />
+                                <div style={{ height: '1px', backgroundColor: 'var(--c-bg-f3f4f6)', margin: '0.25rem 0' }} />
                                 <button
                                     type="button"
                                     onClick={handleLogout}
                                     style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.8125rem', color: '#dc2626', width: '100%', border: 'none', backgroundColor: 'transparent', cursor: 'pointer', textAlign: 'left' as const, transition: 'all 0.15s' }}
-                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#fef2f2'; }}
+                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-fef2f2)'; }}
                                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                                 >
                                     <IconLogout size={15} /> Sign Out
