@@ -46,8 +46,8 @@ const FilterBar: React.FC<FilterBarProps> = ({ fields, onFilter, onReset, classN
                     onClick={() => setIsOpen(!isOpen)}
                     className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors"
                     style={{
-                        backgroundColor: activeCount > 0 ? '#fff7ed' : '#f3f4f6',
-                        color: activeCount > 0 ? '#ea580c' : '#374151',
+                        backgroundColor: activeCount > 0 ? 'var(--c-bg-fff7ed)' : 'var(--c-bg-f3f4f6)',
+                        color: activeCount > 0 ? '#ea580c' : 'var(--c-text-374151)',
                     }}
                 >
                     <IconFilter className="h-4 w-4" />
@@ -65,7 +65,7 @@ const FilterBar: React.FC<FilterBarProps> = ({ fields, onFilter, onReset, classN
                     <button
                         onClick={handleReset}
                         className="inline-flex items-center gap-1 text-sm transition-colors"
-                        style={{ color: '#6b7280' }}
+                        style={{ color: 'var(--c-text-6b7280)' }}
                     >
                         <IconX className="h-3.5 w-3.5" />
                         Clear all
@@ -76,11 +76,11 @@ const FilterBar: React.FC<FilterBarProps> = ({ fields, onFilter, onReset, classN
             {isOpen && (
                 <div
                     className="mt-3 flex flex-wrap items-end gap-3 rounded-lg p-4"
-                    style={{ backgroundColor: '#fafafa', border: '1px solid #e5e7eb' }}
+                    style={{ backgroundColor: 'var(--c-bg-fafafa)', border: '1px solid var(--c-border-e5e7eb)' }}
                 >
                     {fields.map((field) => (
                         <div key={field.key} className="min-w-[180px]">
-                            <label className="mb-1 block text-xs font-medium" style={{ color: '#6b7280' }}>
+                            <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--c-text-6b7280)' }}>
                                 {field.label}
                             </label>
                             {field.type === 'select' ? (
@@ -88,7 +88,7 @@ const FilterBar: React.FC<FilterBarProps> = ({ fields, onFilter, onReset, classN
                                     value={filters[field.key] || ''}
                                     onChange={(e) => handleChange(field.key, e.target.value)}
                                     className="w-full rounded-lg border px-3 py-1.5 text-sm focus:outline-none"
-                                    style={{ backgroundColor: '#ffffff', borderColor: '#d1d5db', color: '#1f2937' }}
+                                    style={{ backgroundColor: 'var(--c-bg-ffffff)', borderColor: 'var(--c-border-d1d5db)', color: 'var(--c-text-1f2937)' }}
                                 >
                                     <option value="">{field.placeholder || 'All'}</option>
                                     {field.options?.map((opt) => (
@@ -101,7 +101,7 @@ const FilterBar: React.FC<FilterBarProps> = ({ fields, onFilter, onReset, classN
                                     value={filters[field.key] || ''}
                                     onChange={(e) => handleChange(field.key, e.target.value)}
                                     className="w-full rounded-lg border px-3 py-1.5 text-sm focus:outline-none"
-                                    style={{ backgroundColor: '#ffffff', borderColor: '#d1d5db', color: '#1f2937' }}
+                                    style={{ backgroundColor: 'var(--c-bg-ffffff)', borderColor: 'var(--c-border-d1d5db)', color: 'var(--c-text-1f2937)' }}
                                 />
                             ) : (
                                 <input
@@ -110,7 +110,7 @@ const FilterBar: React.FC<FilterBarProps> = ({ fields, onFilter, onReset, classN
                                     onChange={(e) => handleChange(field.key, e.target.value)}
                                     placeholder={field.placeholder}
                                     className="w-full rounded-lg border px-3 py-1.5 text-sm focus:outline-none"
-                                    style={{ backgroundColor: '#ffffff', borderColor: '#d1d5db', color: '#1f2937' }}
+                                    style={{ backgroundColor: 'var(--c-bg-ffffff)', borderColor: 'var(--c-border-d1d5db)', color: 'var(--c-text-1f2937)' }}
                                 />
                             )}
                         </div>
