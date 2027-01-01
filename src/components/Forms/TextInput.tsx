@@ -14,7 +14,7 @@ const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
         return (
             <div className={wrapperClassName}>
                 {label && (
-                    <label htmlFor={inputId} className="mb-1 block text-sm font-medium" style={{ color: '#374151' }}>
+                    <label htmlFor={inputId} className="mb-1 block text-sm font-medium" style={{ color: 'var(--c-text-374151)' }}>
                         {label}
                         {required && <span style={{ color: '#ea580c' }}> *</span>}
                     </label>
@@ -24,9 +24,9 @@ const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
                     id={inputId}
                     className={`w-full rounded-lg border px-3 py-2 text-sm transition-colors focus:outline-none ${className || ''}`}
                     style={{
-                        backgroundColor: '#ffffff',
-                        borderColor: error ? '#ef4444' : '#d1d5db',
-                        color: '#1f2937',
+                        backgroundColor: 'var(--c-bg-ffffff)',
+                        borderColor: error ? '#ef4444' : 'var(--c-border-d1d5db)',
+                        color: 'var(--c-text-1f2937)',
                     }}
                     onFocus={(e) => {
                         if (!error) {
@@ -36,7 +36,7 @@ const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
                         props.onFocus?.(e);
                     }}
                     onBlur={(e) => {
-                        e.target.style.borderColor = error ? '#ef4444' : '#d1d5db';
+                        e.target.style.borderColor = error ? '#ef4444' : 'var(--c-border-d1d5db)';
                         e.target.style.boxShadow = 'none';
                         props.onBlur?.(e);
                     }}
