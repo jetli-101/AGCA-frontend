@@ -48,15 +48,15 @@ const CheckBoxInput: React.FC<CheckBoxInputProps> = ({
                 <div
                     className="flex h-5 w-5 items-center justify-center rounded border transition-colors"
                     style={{
-                        backgroundColor: isChecked ? '#ea580c' : '#ffffff',
-                        borderColor: isChecked ? '#ea580c' : error ? '#ef4444' : '#d1d5db',
+                        backgroundColor: isChecked ? '#ea580c' : 'var(--c-bg-ffffff)',
+                        borderColor: isChecked ? '#ea580c' : error ? '#ef4444' : 'var(--c-border-d1d5db)',
                         opacity: disabled ? 0.5 : 1,
                     }}
                 >
                     {isChecked && <IconCheck className="h-3.5 w-3.5" style={{ color: '#ffffff' }} />}
                 </div>
                 {label && (
-                    <span className="text-sm" style={{ color: disabled ? '#9ca3af' : '#374151' }}>
+                    <span className="text-sm" style={{ color: disabled ? 'var(--c-text-9ca3af)' : 'var(--c-text-374151)' }}>
                         {label}
                     </span>
                 )}

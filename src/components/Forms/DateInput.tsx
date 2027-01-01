@@ -40,7 +40,7 @@ const DateInput: React.FC<DateInputProps> = ({
     return (
         <div className={className}>
             {label && (
-                <label htmlFor={inputId} className="mb-1 block text-sm font-medium" style={{ color: '#374151' }}>
+                <label htmlFor={inputId} className="mb-1 block text-sm font-medium" style={{ color: 'var(--c-text-374151)' }}>
                     {label}
                     {required && <span style={{ color: '#ea580c' }}> *</span>}
                 </label>
@@ -60,14 +60,14 @@ const DateInput: React.FC<DateInputProps> = ({
                     disabled={disabled}
                     className="w-full rounded-lg border py-2 pl-9 pr-3 text-sm transition-colors focus:outline-none"
                     style={{
-                        backgroundColor: '#ffffff',
-                        borderColor: error ? '#ef4444' : '#d1d5db',
-                        color: '#1f2937',
+                        backgroundColor: 'var(--c-bg-ffffff)',
+                        borderColor: error ? '#ef4444' : 'var(--c-border-d1d5db)',
+                        color: 'var(--c-text-1f2937)',
                     }}
                 />
                 <IconCalendar
                     className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-                    style={{ color: '#9ca3af' }}
+                    style={{ color: 'var(--c-text-9ca3af)' }}
                 />
             </div>
             {error && <p className="mt-1 text-xs" style={{ color: '#ef4444' }}>{error}</p>}
