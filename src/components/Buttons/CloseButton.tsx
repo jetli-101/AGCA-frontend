@@ -22,7 +22,7 @@ const CloseButton = React.forwardRef<HTMLButtonElement, CloseButtonProps>(
                     'rounded-full transition-colors duration-200 hover:bg-gray-200',
                     className
                 )}
-                style={{ padding: sizeMap[size].padding, color: '#6b7280' }}
+                style={{ padding: sizeMap[size].padding, color: 'var(--c-text-6b7280)' }}
                 aria-label="Close"
                 {...props}
             >

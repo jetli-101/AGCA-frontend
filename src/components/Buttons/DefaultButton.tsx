@@ -10,8 +10,8 @@ interface DefaultButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantStyles: Record<string, React.CSSProperties> = {
     primary: { backgroundColor: '#ea580c', color: '#ffffff', border: '2px solid transparent' },
-    secondary: { backgroundColor: '#fff7ed', color: '#ea580c', border: '2px solid transparent' },
-    outline: { backgroundColor: '#ffffff', color: '#ea580c', border: '2px solid #ea580c' },
+    secondary: { backgroundColor: 'var(--c-bg-fff7ed)', color: '#ea580c', border: '2px solid transparent' },
+    outline: { backgroundColor: 'var(--c-bg-ffffff)', color: '#ea580c', border: '2px solid #ea580c' },
     ghost: { backgroundColor: 'transparent', color: '#ea580c', border: '2px solid transparent' },
     danger: { backgroundColor: '#ef4444', color: '#ffffff', border: '2px solid transparent' },
 };
@@ -19,8 +19,8 @@ const variantStyles: Record<string, React.CSSProperties> = {
 const hoverStyles: Record<string, React.CSSProperties> = {
     primary: { backgroundColor: '#f97316' },
     secondary: { backgroundColor: '#fed7aa' },
-    outline: { backgroundColor: '#fff7ed' },
-    ghost: { backgroundColor: '#fff7ed' },
+    outline: { backgroundColor: 'var(--c-bg-fff7ed)' },
+    ghost: { backgroundColor: 'var(--c-bg-fff7ed)' },
     danger: { backgroundColor: '#dc2626' },
 };
 

@@ -19,9 +19,9 @@ const CancelButton = React.forwardRef<HTMLButtonElement, CancelButtonProps>(
                     className
                 )}
                 style={{
-                    backgroundColor: variant === 'default' ? '#f3f4f6' : '#ffffff',
-                    color: '#374151',
-                    border: variant === 'subtle' ? '1px solid #d1d5db' : '1px solid transparent',
+                    backgroundColor: variant === 'default' ? 'var(--c-bg-f3f4f6)' : 'var(--c-bg-ffffff)',
+                    color: 'var(--c-text-374151)',
+                    border: variant === 'subtle' ? '1px solid var(--c-border-d1d5db)' : '1px solid transparent',
                 }}
                 disabled={disabled}
                 {...props}
