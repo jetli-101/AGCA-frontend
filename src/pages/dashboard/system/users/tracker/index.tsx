@@ -190,7 +190,7 @@ export default function UserTracker() {
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="name" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
                                             <Tooltip
-                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                                 formatter={(value: any) => [value, 'Members']}
                                             />
                                             <Bar dataKey="members" fill={SERIES_BLUE} radius={[0, 4, 4, 0]} maxBarSize={24} />
@@ -217,7 +217,7 @@ export default function UserTracker() {
                                             <XAxis dataKey="month" tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <Tooltip
-                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                                 formatter={(value: any) => [value, 'Users']}
                                             />
                                             <Area type="monotone" dataKey="count" stroke={SERIES_AQUA} fill={SERIES_AQUA} fillOpacity={0.1} strokeWidth={2} name="Registrations" />
@@ -279,7 +279,7 @@ export default function UserTracker() {
                                         />
                                         <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                         <Tooltip
-                                            contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                            contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                             labelFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                                             formatter={(value: any) => [value, 'Logins']}
                                         />
