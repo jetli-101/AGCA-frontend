@@ -25,8 +25,8 @@ interface SelectInputProps {
 const customStyles: StylesConfig<OptionType, boolean, GroupBase<OptionType>> = {
     control: (base, state) => ({
         ...base,
-        backgroundColor: '#ffffff',
-        borderColor: state.isFocused ? '#ea580c' : '#d1d5db',
+        backgroundColor: 'var(--c-bg-ffffff)',
+        borderColor: state.isFocused ? '#ea580c' : 'var(--c-border-d1d5db)',
         borderRadius: '0.5rem',
         minHeight: '38px',
         fontSize: '0.875rem',
@@ -35,15 +35,15 @@ const customStyles: StylesConfig<OptionType, boolean, GroupBase<OptionType>> = {
     }),
     option: (base, state) => ({
         ...base,
-        backgroundColor: state.isSelected ? '#ea580c' : state.isFocused ? '#fff7ed' : '#ffffff',
-        color: state.isSelected ? '#ffffff' : '#1f2937',
+        backgroundColor: state.isSelected ? '#ea580c' : state.isFocused ? 'var(--c-bg-fff7ed)' : 'var(--c-bg-ffffff)',
+        color: state.isSelected ? '#ffffff' : 'var(--c-text-1f2937)',
         fontSize: '0.875rem',
         cursor: 'pointer',
         '&:active': { backgroundColor: '#fed7aa' },
     }),
     multiValue: (base) => ({
         ...base,
-        backgroundColor: '#fff7ed',
+        backgroundColor: 'var(--c-bg-fff7ed)',
         borderRadius: '0.375rem',
     }),
     multiValueLabel: (base) => ({
@@ -56,8 +56,8 @@ const customStyles: StylesConfig<OptionType, boolean, GroupBase<OptionType>> = {
         color: '#ea580c',
         '&:hover': { backgroundColor: '#ea580c', color: '#ffffff' },
     }),
-    placeholder: (base) => ({ ...base, color: '#9ca3af', fontSize: '0.875rem' }),
-    singleValue: (base) => ({ ...base, color: '#1f2937' }),
+    placeholder: (base) => ({ ...base, color: 'var(--c-text-9ca3af)', fontSize: '0.875rem' }),
+    singleValue: (base) => ({ ...base, color: 'var(--c-text-1f2937)' }),
     menu: (base) => ({ ...base, borderRadius: '0.5rem', overflow: 'hidden', zIndex: 50 }),
 };
 
@@ -81,7 +81,7 @@ const SelectInput: React.FC<SelectInputProps> = ({
     return (
         <div className={className}>
             {label && (
-                <label htmlFor={inputId} className="mb-1 block text-sm font-medium" style={{ color: '#374151' }}>
+                <label htmlFor={inputId} className="mb-1 block text-sm font-medium" style={{ color: 'var(--c-text-374151)' }}>
                     {label}
                     {required && <span style={{ color: '#ea580c' }}> *</span>}
                 </label>
