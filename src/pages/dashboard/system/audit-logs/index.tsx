@@ -271,7 +271,7 @@ export default function AuditLogsPage() {
                                         />
                                         <YAxis allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                         <Tooltip
-                                            contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                            contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                             labelFormatter={(v: any) => new Date(v).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                                             formatter={(value: any) => [value, 'Events']}
                                         />
@@ -301,7 +301,7 @@ export default function AuditLogsPage() {
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="name" width={120} tick={{ fill: '#191919', fontSize: 12 }} />
                                             <Tooltip
-                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                                 formatter={(value: any) => [value, 'Events']}
                                             />
                                             <Bar dataKey="count" fill={SERIES_ORANGE} radius={[0, 4, 4, 0]} maxBarSize={24} />
@@ -329,7 +329,7 @@ export default function AuditLogsPage() {
                                             <XAxis type="number" allowDecimals={false} tick={{ fill: '#666', fontSize: 12 }} />
                                             <YAxis type="category" dataKey="name" width={80} tick={{ fill: '#191919', fontSize: 12 }} />
                                             <Tooltip
-                                                contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}
+                                                contentStyle={{ borderRadius: 8, border: '1px solid var(--c-border-e5e7eb)', fontSize: 13 }}
                                                 formatter={(value: any) => [value, 'Events']}
                                             />
                                             <Bar dataKey="count" fill={SERIES_AQUA} radius={[0, 4, 4, 0]} maxBarSize={24} />
