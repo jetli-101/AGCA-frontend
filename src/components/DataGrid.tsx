@@ -156,12 +156,12 @@ export default function DataGrid<T extends Record<string, any>>({
                 <style>
                     body { font-family: system-ui, sans-serif; padding: 20px; }
                     h1 { font-size: 18px; color: #ea580c; margin-bottom: 4px; }
-                    p { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
+                    p { font-size: 12px; color: var(--c-text-6b7280); margin-bottom: 16px; }
                     table { width: 100%; border-collapse: collapse; }
-                    th { background: #fff7ed; color: #ea580c; padding: 8px 12px; text-align: left; font-size: 12px; font-weight: 600; border-bottom: 2px solid #fed7aa; }
-                    td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; font-size: 13px; color: #374151; }
-                    tr:nth-child(even) td { background: #fafafa; }
-                    .footer { margin-top: 20px; font-size: 11px; color: #9ca3af; text-align: center; }
+                    th { background: var(--c-bg-fff7ed); color: #ea580c; padding: 8px 12px; text-align: left; font-size: 12px; font-weight: 600; border-bottom: 2px solid #fed7aa; }
+                    td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; font-size: 13px; color: var(--c-text-374151); }
+                    tr:nth-child(even) td { background: var(--c-bg-fafafa); }
+                    .footer { margin-top: 20px; font-size: 11px; color: var(--c-text-9ca3af); text-align: center; }
                 </style>
             </head>
             <body>
@@ -192,53 +192,53 @@ export default function DataGrid<T extends Record<string, any>>({
     };
 
     return (
-        <div className="relative rounded-xl" style={{ backgroundColor: '#ffffff', border: '1px solid #e5e7eb' }}>
+        <div className="relative rounded-xl" style={{ backgroundColor: 'var(--c-bg-ffffff)', border: '1px solid var(--c-border-e5e7eb)' }}>
             {loading && data.length > 0 && (
                 <div className="absolute inset-0 z-30 flex items-center justify-center rounded-xl bg-white/60">
                     <IconLoader2 className="h-12 w-12 animate-spin text-orange-500" />
                 </div>
             )}
             {/* Toolbar */}
-            <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderBottom: '1px solid #e5e7eb' }}>
+            <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderBottom: '1px solid var(--c-border-e5e7eb)' }}>
                 <div className="flex items-center gap-3">
-                    {title && <h3 className="text-base font-semibold" style={{ color: '#1f2937' }}>{title}</h3>}
-                    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ backgroundColor: '#fff7ed', color: '#ea580c' }}>
+                    {title && <h3 className="text-base font-semibold" style={{ color: 'var(--c-text-1f2937)' }}>{title}</h3>}
+                    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ backgroundColor: 'var(--c-bg-fff7ed)', color: '#ea580c' }}>
                         {sorted.length} records
                     </span>
                 </div>
                 <div className="flex items-center gap-2">
                     {searchable && (
                         <div className="relative">
-                            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: '#9ca3af' }} />
+                            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: 'var(--c-text-9ca3af)' }} />
                             <input
                                 type="text"
                                 value={search}
                                 onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
                                 placeholder="Search..."
                                 className="rounded-lg border py-1.5 pl-9 pr-3 text-sm focus:outline-none"
-                                style={{ backgroundColor: '#ffffff', borderColor: '#d1d5db', color: '#1f2937', width: '200px' }}
+                                style={{ backgroundColor: 'var(--c-bg-ffffff)', borderColor: 'var(--c-border-d1d5db)', color: 'var(--c-text-1f2937)', width: '200px' }}
                                 onFocus={(e) => { e.target.style.borderColor = '#ea580c'; e.target.style.boxShadow = '0 0 0 3px rgba(234,88,12,0.1)'; }}
-                                onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.boxShadow = 'none'; }}
+                                onBlur={(e) => { e.target.style.borderColor = 'var(--c-border-d1d5db)'; e.target.style.boxShadow = 'none'; }}
                             />
                         </div>
                     )}
                     {printable && (
-                        <button onClick={handlePrint} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Print" style={{ color: '#6b7280' }}>
+                        <button onClick={handlePrint} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Print" style={{ color: 'var(--c-text-6b7280)' }}>
                             <IconPrinter className="h-4 w-4" />
                         </button>
                     )}
                     {exportable && (
                         <>
-                            <button onClick={exportCSV} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Export CSV" style={{ color: '#6b7280' }}>
+                            <button onClick={exportCSV} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Export CSV" style={{ color: 'var(--c-text-6b7280)' }}>
                                 <IconFileTypeCsv className="h-4 w-4" />
                             </button>
-                            <button onClick={exportJSON} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Export JSON" style={{ color: '#6b7280' }}>
+                            <button onClick={exportJSON} className="rounded-lg p-2 transition-colors hover:bg-gray-100" title="Export JSON" style={{ color: 'var(--c-text-6b7280)' }}>
                                 <IconFileSpreadsheet className="h-4 w-4" />
                             </button>
                         </>
                     )}
                     {onRefresh && (
-                        <button onClick={onRefresh} className="rounded-lg p-2 transition-colors hover:bg-gray-50" title="Refresh" style={{ color: '#6b7280' }}>
+                        <button onClick={onRefresh} className="rounded-lg p-2 transition-colors hover:bg-gray-50" title="Refresh" style={{ color: 'var(--c-text-6b7280)' }}>
                             <IconRefresh className="h-4 w-4" />
                         </button>
                     )}
@@ -247,14 +247,14 @@ export default function DataGrid<T extends Record<string, any>>({
 
             {/* Table */}
             <div className="overflow-x-auto">
-                <table ref={tableRef} className="w-full text-sm" style={{ color: '#374151' }}>
+                <table ref={tableRef} className="w-full text-sm" style={{ color: 'var(--c-text-374151)' }}>
                     <thead>
-                        <tr style={{ backgroundColor: '#fafafa', borderBottom: '1px solid #e5e7eb' }}>
+                        <tr style={{ backgroundColor: 'var(--c-bg-fafafa)', borderBottom: '1px solid var(--c-border-e5e7eb)' }}>
                             {columns.map((col) => (
                                 <th
                                     key={col.accessor}
                                     className={`whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${col.sortable !== false && sortable ? 'cursor-pointer select-none' : ''} ${col.className || ''}`}
-                                    style={{ color: '#6b7280', width: col.width }}
+                                    style={{ color: 'var(--c-text-6b7280)', width: col.width }}
                                     onClick={() => col.sortable !== false && sortable && handleSort(col.accessor)}
                                 >
                                     <span className="inline-flex items-center gap-1">
@@ -269,13 +269,13 @@ export default function DataGrid<T extends Record<string, any>>({
                                     </span>
                                 </th>
                             ))}
-                            {actions && <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: '#6b7280', width: '60px' }}>Actions</th>}
+                            {actions && <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--c-text-6b7280)', width: '60px' }}>Actions</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center" style={{ color: '#9ca3af' }}>
+                                <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center" style={{ color: 'var(--c-text-9ca3af)' }}>
                                     <div className="flex items-center justify-center gap-2">
                                         <div className="h-5 w-5 animate-spin rounded-full border-2 border-t-transparent" style={{ borderColor: '#ea580c', borderTopColor: 'transparent' }} />
                                         Loading...
@@ -284,7 +284,7 @@ export default function DataGrid<T extends Record<string, any>>({
                             </tr>
                         ) : paged.length === 0 ? (
                             <tr>
-                                <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center" style={{ color: '#9ca3af' }}>
+                                <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center" style={{ color: 'var(--c-text-9ca3af)' }}>
                                     {emptyMessage}
                                 </td>
                             </tr>
@@ -293,9 +293,9 @@ export default function DataGrid<T extends Record<string, any>>({
                                 <tr
                                     key={getNestedValue(row, idAccessor) ?? idx}
                                     className="cursor-pointer transition-colors"
-                                    style={{ borderBottom: '1px solid #f3f4f6' }}
+                                    style={{ borderBottom: '1px solid var(--c-border-f3f4f6)' }}
                                     onClick={() => onRowClick?.(row)}
-                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#fafafa'; }}
+                                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--c-bg-fafafa)'; }}
                                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ''; }}
                                 >
                                     {columns.map((col) => (
@@ -309,7 +309,7 @@ export default function DataGrid<T extends Record<string, any>>({
                                                 <button
                                                     onClick={(e) => { e.stopPropagation(); openActionMenu(String(getNestedValue(row, idAccessor) ?? idx), e.currentTarget); }}
                                                     className="rounded-lg p-1 transition-colors hover:bg-gray-100"
-                                                    style={{ color: '#6b7280' }}
+                                                    style={{ color: 'var(--c-text-6b7280)' }}
                                                 >
                                                     <IconDotsVertical className="h-4 w-4" />
                                                 </button>
@@ -329,7 +329,7 @@ export default function DataGrid<T extends Record<string, any>>({
                     <div className="fixed inset-0 z-40" onClick={closeActionMenu} />
                     <div
                         className="fixed z-50 min-w-[140px] rounded-lg py-1 shadow-lg"
-                        style={{ top: dropdownPos.top, left: dropdownPos.left, backgroundColor: '#ffffff', border: '1px solid #e5e7eb' }}
+                        style={{ top: dropdownPos.top, left: dropdownPos.left, backgroundColor: 'var(--c-bg-ffffff)', border: '1px solid var(--c-border-e5e7eb)' }}
                     >
                         {paged.map((row, idx) => {
                             const rowKey = String(getNestedValue(row, idAccessor) ?? idx);
@@ -342,8 +342,8 @@ export default function DataGrid<T extends Record<string, any>>({
 
             {/* Pagination */}
             {paginate && totalPages > 1 && (
-                <div className="flex items-center justify-between px-5 py-3" style={{ borderTop: '1px solid #e5e7eb' }}>
-                    <span className="text-xs" style={{ color: '#9ca3af' }}>
+                <div className="flex items-center justify-between px-5 py-3" style={{ borderTop: '1px solid var(--c-border-e5e7eb)' }}>
+                    <span className="text-xs" style={{ color: 'var(--c-text-9ca3af)' }}>
                         Showing {(currentPage - 1) * rowsPerPage + 1}–{Math.min(currentPage * rowsPerPage, sorted.length)} of {sorted.length}
                     </span>
                     <div className="flex items-center gap-1">
@@ -351,13 +351,13 @@ export default function DataGrid<T extends Record<string, any>>({
                             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
                             className="flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:opacity-40"
-                            style={{ color: '#374151' }}
+                            style={{ color: 'var(--c-text-374151)' }}
                         >
                             <IconChevronLeft className="h-4 w-4" />
                         </button>
                         {getPageNumbers().map((page, i) =>
                             page === '...' ? (
-                                <span key={`e${i}`} className="px-1 text-xs" style={{ color: '#9ca3af' }}>...</span>
+                                <span key={`e${i}`} className="px-1 text-xs" style={{ color: 'var(--c-text-9ca3af)' }}>...</span>
                             ) : (
                                 <button
                                     key={page}
@@ -365,7 +365,7 @@ export default function DataGrid<T extends Record<string, any>>({
                                     className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium transition-colors"
                                     style={{
                                         backgroundColor: currentPage === page ? '#ea580c' : 'transparent',
-                                        color: currentPage === page ? '#ffffff' : '#374151',
+                                        color: currentPage === page ? '#ffffff' : 'var(--c-text-374151)',
                                     }}
                                 >
                                     {page}
@@ -376,7 +376,7 @@ export default function DataGrid<T extends Record<string, any>>({
                             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                             disabled={currentPage === totalPages}
                             className="flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:opacity-40"
-                            style={{ color: '#374151' }}
+                            style={{ color: 'var(--c-text-374151)' }}
                         >
                             <IconChevronRight className="h-4 w-4" />
                         </button>
