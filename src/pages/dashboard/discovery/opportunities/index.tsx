@@ -53,7 +53,7 @@ export default function GlobalOpportunitiesPage() {
                                 <span className="text-sm font-medium text-gray-800">{c.country}</span>
                                 <div className="flex items-center gap-3">
                                     <span className="text-xs text-gray-400">{c.count} businesses</span>
-                                    <span className="text-sm font-bold" style={{ color: c.avgScore >= 70 ? '#16a34a' : c.avgScore >= 50 ? '#f59e0b' : '#6b7280' }}>
+                                    <span className="text-sm font-bold" style={{ color: c.avgScore >= 70 ? '#16a34a' : c.avgScore >= 50 ? '#f59e0b' : 'var(--c-text-6b7280)' }}>
                                         {c.avgScore} avg
                                     </span>
                                 </div>

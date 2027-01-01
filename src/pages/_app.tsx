@@ -7,6 +7,7 @@ import { ToastContainer } from 'react-toastify';
 import type { NextPage } from 'next';
 
 import store from '@/redux/store';
+import { toggleTheme } from '@/redux/slices/themeConfigSlice';
 import DefaultLayout from '@/components/Layouts/DefaultLayout';
 
 import 'react-perfect-scrollbar/dist/css/styles.css';
@@ -31,6 +32,9 @@ function App({ Component, pageProps }: AppPropsWithLayout) {
 
     useEffect(() => {
         setMounted(true);
+        // Restore the saved light/dark choice after a reload.
+        const saved = localStorage.getItem('theme') as 'light' | 'dark' | 'system' | null;
+        if (saved) store.dispatch(toggleTheme(saved));
     }, []);
 
     useEffect(() => {
