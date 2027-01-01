@@ -25,11 +25,11 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
                 style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
                 onClick={onClose}
             />
-            <div className="relative z-50 w-full rounded-xl p-6 shadow-xl" style={{ maxWidth: '28rem', backgroundColor: '#ffffff' }}>
+            <div className="relative z-50 w-full rounded-xl p-6 shadow-xl" style={{ maxWidth: '28rem', backgroundColor: 'var(--c-bg-ffffff)' }}>
                 <button
                     onClick={onClose}
                     className="absolute right-4 top-4 rounded-full p-1 transition-colors hover:bg-gray-100"
-                    style={{ color: '#9ca3af' }}
+                    style={{ color: 'var(--c-text-9ca3af)' }}
                 >
                     <IconX className="h-4 w-4" />
                 </button>
@@ -41,7 +41,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
                 </div>
 
                 <div className="text-center">
-                    <h3 className="mb-6 text-lg font-medium" style={{ color: '#1f2937' }}>
+                    <h3 className="mb-6 text-lg font-medium" style={{ color: 'var(--c-text-1f2937)' }}>
                         Are you sure you want to remove {modelName}?
                     </h3>
                     <div className="flex justify-center gap-4">
@@ -58,7 +58,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
                             type="button"
                             onClick={onClose}
                             className="rounded-full px-6 py-2 text-sm font-semibold transition-colors"
-                            style={{ backgroundColor: '#ffffff', color: '#374151', border: '1px solid #d1d5db' }}
+                            style={{ backgroundColor: 'var(--c-bg-ffffff)', color: 'var(--c-text-374151)', border: '1px solid var(--c-border-d1d5db)' }}
                         >
                             No, cancel
                         </button>
